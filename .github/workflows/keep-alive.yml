@@ -1,0 +1,138 @@
+name: Keep Li-Ion Tech Scout Alive
+
+on:
+  schedule:
+    # Off-peak odd minute every 4 hours, staggered from the other repo
+    - cron: '41 */4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: keep-alive-li-ion-tech-scout
+  cancel-in-progress: true
+
+jobs:
+  wake-up-streamlit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      STREAMLIT_APP_URL: https://li-ion-tech-scout.streamlit.app
+
+    steps:
+      - name: Log trigger time
+        run: |
+          echo "Event: ${{ github.event_name }}"
+          echo "Schedule: ${{ github.event.schedule }}"
+          echo "Actual UTC time: $(date -u)"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Visit and wake Streamlit app
+        run: |
+          node << 'EOF'
+          const { chromium } = require('playwright');
+
+          async function findVisibleInFrames(page, buildLocator) {
+            for (const frame of page.frames()) {
+              try {
+                const locator = buildLocator(frame).first();
+                if (await locator.isVisible()) {
+                  return locator;
+                }
+              } catch {
+                // Ignore frames that are navigating or detached
+              }
+            }
+            return null;
+          }
+
+          async function waitForState(page, timeoutMs, checkWakeButton = true) {
+            const deadline = Date.now() + timeoutMs;
+            while (Date.now() < deadline) {
+              if (checkWakeButton) {
+                const wakeBtn = await findVisibleInFrames(page, (f) =>
+                  f.locator('button[data-testid="wakeup-button-viewer"]')
+                    .or(f.getByRole('button', { name: /Yes, get this app back up|Wake up/i }))
+                );
+                if (wakeBtn) return { status: 'sleeping', locator: wakeBtn };
+              }
+
+              const appRoot = await findVisibleInFrames(page, (f) =>
+                f.locator('[data-testid="stAppViewContainer"], [data-testid="stApp"]')
+              );
+              if (appRoot) return { status: 'awake', locator: appRoot };
+
+              await page.waitForTimeout(1000);
+            }
+            return { status: 'unknown', locator: null };
+          }
+
+          (async () => {
+            const url = process.env.STREAMLIT_APP_URL;
+            const browser = await chromium.launch({
+              headless: true,
+              args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+            });
+
+            try {
+              const context = await browser.newContext({
+                viewport: { width: 1280, height: 720 },
+                userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+              });
+
+              const page = await context.newPage();
+              await page.route('**/*.{png,jpg,jpeg,webp,gif,mp4}', (route) => route.abort());
+
+              console.log(`Navigating to: ${url}`);
+              await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+
+              const initial = await waitForState(page, 30000, true);
+
+              if (initial.status === 'awake') {
+                console.log('App is awake and rendered. Holding session open for 10s...');
+                await page.waitForTimeout(10000);
+                console.log('Done.');
+                return;
+              }
+
+              if (initial.status === 'sleeping') {
+                console.log('Detected sleep screen. Clicking wake button...');
+                await initial.locator.click();
+                console.log('Wake button clicked. Waiting up to 120s for app to finish booting...');
+
+                const booted = await waitForState(page, 120000, false);
+                if (booted.status === 'awake') {
+                  console.log('App woke up and rendered. Holding session open for 10s...');
+                  await page.waitForTimeout(10000);
+                  console.log('Done.');
+                  return;
+                }
+
+                console.error('Timed out waiting for app container after clicking wake button.');
+                console.error(`Final URL: ${page.url()}`);
+                process.exitCode = 1;
+                return;
+              }
+
+              const title = await page.title().catch(() => '(unavailable)');
+              const bodySnippet = await page.evaluate(() =>
+                (document.body?.innerText || '').replace(/\s+/g, ' ').slice(0, 300)
+              ).catch(() => '(unavailable)');
+
+              console.error('Neither wake button nor Streamlit app container appeared within 30s.');
+              console.error(`URL: ${page.url()} | Title: ${title}`);
+              console.error(`Page text: ${bodySnippet}`);
+              process.exitCode = 1;
+            } finally {
+              await browser.close();
+            }
+          })();
+          EOF
