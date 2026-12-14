@@ -1,0 +1,412 @@
+[
+  {
+    "example_id": "qse_natcomm_2025_fluorinated_pouch",
+    "paper_id": "W4415358371",
+    "archetype": "practical_broad_temp_pouch",
+    "label_en": "Broad-Temp (-40 °C) Fluorinated QSE Ah Pouch (Nat. Commun. 2025)",
+    "label_zh": "宽温域（-40 °C）氟化 QSE 安时级软包（Nat. Commun. 2025）",
+    "label_zh_hk": "寬溫域（-40 °C）氟化 QSE 安時級軟包（Nat. Commun. 2025）",
+    "metrics": {
+      "paper_id": "W4415358371",
+      "document_title": "Fluorine-oxygen co-coordination of lithium in fluorinated polymers for broad temperature quasi-solid-state batteries",
+      "source_filename": "s41467-025-64356-4.pdf",
+      "track": "qse_lmb",
+      "electrolyte_system": "Solid Polymer Electrolyte (SPE)",
+      "cathode_material": "NCM811",
+      "anode_material": "Li Metal",
+      "areal_loading_mAh_cm2": null,
+      "cathode_active_mass_loading_mg_cm2": 12.5,
+      "electrode_diameter_mm": 12.0,
+      "reported_np_ratio": 1.6,
+      "li_foil_thickness_um": null,
+      "anode_free": false,
+      "reported_ec_ratio_g_Ah": 2.5,
+      "reported_ec_ratio_uL_mAh": null,
+      "electrolyte_volume_uL": 30.0,
+      "electrolyte_density_g_mL": null,
+      "liquid_plasticizer_wt_pct": null,
+      "stack_pressure_MPa": 0.1,
+      "electrolyte_separator_thickness_um": 25.0,
+      "operating_temp_C": 30.0,
+      "cold_test_temp_C": -40.0,
+      "cell_format": "single_layer_pouch",
+      "cell_capacity_mAh": null,
+      "cycle_life_count": 200,
+      "capacity_retention_pct": 86.0,
+      "coulombic_efficiency_pct": 99.9,
+      "ionic_conductivity_mS_cm": 0.27,
+      "evidence_quotes": [
+        {
+          "field_name": "cathode_active_mass_loading_mg_cm2",
+          "quote": "loadings of 2.5 or 12.5 mg cm−2.",
+          "page_number": 10,
+          "section": null
+        },
+        {
+          "field_name": "electrode_diameter_mm",
+          "quote": "punched into disks with a diameter of 12 mm and dried in a vacuum for",
+          "page_number": 10,
+          "section": null
+        },
+        {
+          "field_name": "reported_np_ratio",
+          "quote": "electrolyte (2.5 g Ah−1) and a low N/P ratio of 1.6.",
+          "page_number": 8,
+          "section": null
+        },
+        {
+          "field_name": "reported_ec_ratio_g_Ah",
+          "quote": "electrolyte (2.5 g Ah−1) and a low N/P ratio of 1.6.",
+          "page_number": 8,
+          "section": null
+        },
+        {
+          "field_name": "electrolyte_volume_uL",
+          "quote": "positive electrode, with about 30 μL electrolyte.",
+          "page_number": 10,
+          "section": null
+        },
+        {
+          "field_name": "stack_pressure_MPa",
+          "quote": "were conducted under 0.1 MPa pressure applied by stainless steel",
+          "page_number": 11,
+          "section": null
+        },
+        {
+          "field_name": "electrolyte_separator_thickness_um",
+          "quote": "H2O < 0.1 ppm) by sandwiching a 25 μm PP separator between a",
+          "page_number": 10,
+          "section": null
+        },
+        {
+          "field_name": "cold_test_temp_C",
+          "quote": "electrolyte exhibits 0.27 mS cm−1 conductivity at −40 °C, enabling 10 C rates",
+          "page_number": 1,
+          "section": null
+        },
+        {
+          "field_name": "operating_temp_C",
+          "quote": "assembled and tested at 30 °C by using a Neware battery test system",
+          "page_number": 11,
+          "section": null
+        },
+        {
+          "field_name": "cell_format",
+          "quote": "Li | |NCM811 pouch cell, exhibiting high-capacity retention and minimal",
+          "page_number": 8,
+          "section": null
+        },
+        {
+          "field_name": "cycle_life_count",
+          "quote": "cells maintain 86% capacity after 200 cycles at 60 mA g−1 and 30 °C.",
+          "page_number": 1,
+          "section": null
+        },
+        {
+          "field_name": "capacity_retention_pct",
+          "quote": "maintain a capacity retention of 86% after 200 cycles at 60 mA g−1 and",
+          "page_number": 2,
+          "section": null
+        },
+        {
+          "field_name": "coulombic_efficiency_pct",
+          "quote": "123 mAh g−1 and maintained a capacity retention of 94.3% with a consistent Coulombic efficiency of 99.9% over 200 cycles at 60 mA g−1.",
+          "page_number": 8,
+          "section": null
+        },
+        {
+          "field_name": "ionic_conductivity_mS_cm",
+          "quote": "electrolyte exhibits 0.27 mS cm−1 conductivity at −40 °C, enabling 10 C rates",
+          "page_number": 1,
+          "section": null
+        }
+      ],
+      "extraction_notes": "Extracted directly from real published PDF (s41467-025-64356-4.pdf, DOI: 10.1038/s41467-025-64356-4) via pdfplumber (13 pages, references_stripped=True) + deterministic Tier 2 verbatim-quote pipeline."
+    }
+  },
+  {
+    "example_id": "qse_natcomm_2023_lowtemp_derived_np",
+    "paper_id": "W4318475796",
+    "archetype": "subzero_derived_np_pouch",
+    "label_en": "Low-Temp (-20 °C) Quasi-Solid LMB — Derived First-Principles N/P (Nat. Commun. 2023)",
+    "label_zh": "低温（-20 °C）准固态 LMB — 按参数反算 N/P（Nat. Commun. 2023）",
+    "label_zh_hk": "低溫（-20 °C）準固態 LMB — 按參數反算 N/P（Nat. Commun. 2023）",
+    "metrics": {
+      "paper_id": "W4318475796",
+      "document_title": "Tailoring polymer electrolyte ionic conductivity for production of low- temperature operating quasi-all-solid-state lithium metal batteries",
+      "source_filename": "s41467-023-35857-x.pdf",
+      "track": "qse_lmb",
+      "electrolyte_system": "Solid Polymer Electrolyte (SPE)",
+      "cathode_material": "NCM811",
+      "anode_material": "Li Metal",
+      "areal_loading_mAh_cm2": 2.5,
+      "cathode_active_mass_loading_mg_cm2": 2.5,
+      "electrode_diameter_mm": null,
+      "reported_np_ratio": null,
+      "li_foil_thickness_um": 50.0,
+      "anode_free": false,
+      "reported_ec_ratio_g_Ah": null,
+      "reported_ec_ratio_uL_mAh": null,
+      "electrolyte_volume_uL": null,
+      "electrolyte_density_g_mL": null,
+      "liquid_plasticizer_wt_pct": null,
+      "stack_pressure_MPa": null,
+      "electrolyte_separator_thickness_um": null,
+      "operating_temp_C": 30.0,
+      "cold_test_temp_C": -20.0,
+      "cell_format": "single_layer_pouch",
+      "cell_capacity_mAh": null,
+      "cycle_life_count": 250,
+      "capacity_retention_pct": 99.1,
+      "coulombic_efficiency_pct": 99.8,
+      "ionic_conductivity_mS_cm": 0.22,
+      "evidence_quotes": [
+        {
+          "field_name": "areal_loading_mAh_cm2",
+          "quote": "practical conditions (cathode loading of ~2.5 mAh cm−2, negative to",
+          "page_number": 9,
+          "section": null
+        },
+        {
+          "field_name": "cathode_active_mass_loading_mg_cm2",
+          "quote": "cathode with a mass loading of 2.5 mg cm−2 were used.",
+          "page_number": 4,
+          "section": null
+        },
+        {
+          "field_name": "li_foil_thickness_um",
+          "quote": "In this context, a 50-μm-thick Li anode and an NCM811",
+          "page_number": 4,
+          "section": null
+        },
+        {
+          "field_name": "cold_test_temp_C",
+          "quote": "with an ionic conductivity of 2.2 × 10−4 S cm−1 at −20 °C.",
+          "page_number": 1,
+          "section": null
+        },
+        {
+          "field_name": "operating_temp_C",
+          "quote": "polymer or liquid electrolytes cycled at 30 °C. a Rate performances of both",
+          "page_number": 9,
+          "section": null
+        },
+        {
+          "field_name": "cell_format",
+          "quote": "pouch cell operation even at −30 °C.",
+          "page_number": 1,
+          "section": null
+        },
+        {
+          "field_name": "cycle_life_count",
+          "quote": "enhanced CE and cycling stability over 250 cycles at –20 °C and",
+          "page_number": 3,
+          "section": null
+        },
+        {
+          "field_name": "capacity_retention_pct",
+          "quote": "capacity retention of 99.1% (to the first cycle) with a steady CE of 99.8%",
+          "page_number": 5,
+          "section": null
+        },
+        {
+          "field_name": "coulombic_efficiency_pct",
+          "quote": "capacity retention of 99.1% (to the first cycle) with a steady CE of 99.8%",
+          "page_number": 5,
+          "section": null
+        },
+        {
+          "field_name": "ionic_conductivity_mS_cm",
+          "quote": "exhibits a high ionic conductivity of 0.22 mS cm−1 and a high ionic",
+          "page_number": 2,
+          "section": null
+        }
+      ],
+      "extraction_notes": "Extracted directly from real published PDF (s41467-023-35857-x.pdf, DOI: 10.1038/s41467-023-35857-x) via pdfplumber (12 pages, references_stripped=True) + deterministic Tier 2 verbatim-quote pipeline."
+    }
+  },
+  {
+    "example_id": "qse_natcomm_2022_garnet_lab_gap",
+    "paper_id": "W4311928499",
+    "archetype": "elevated_temp_coin_lab_gap",
+    "label_en": "Garnet Quasi-Solid 60 °C Coin Cell — Confirmed Lab-Gap (Nat. Commun. 2022)",
+    "label_zh": "石榴石型准固态 60 °C 扣式电池 — 已确认产业差距（Nat. Commun. 2022）",
+    "label_zh_hk": "石榴石型準固態 60 °C 鈕扣電池 — 已確認產業差距（Nat. Commun. 2022）",
+    "metrics": {
+      "paper_id": "W4311928499",
+      "document_title": "Unlocking the hidden chemical space in cubic-phase garnet solid electrolyte for efficient quasi-all-solid-state lithium batteries",
+      "source_filename": "s41467-022-35287-1.pdf",
+      "track": "qse_lmb",
+      "electrolyte_system": "Oxide / Garnet Solid Electrolyte (SSB)",
+      "cathode_material": null,
+      "anode_material": "Li Metal",
+      "areal_loading_mAh_cm2": 1.17,
+      "cathode_active_mass_loading_mg_cm2": 18.75,
+      "electrode_diameter_mm": 4.0,
+      "reported_np_ratio": null,
+      "li_foil_thickness_um": null,
+      "anode_free": false,
+      "reported_ec_ratio_g_Ah": null,
+      "reported_ec_ratio_uL_mAh": null,
+      "electrolyte_volume_uL": null,
+      "electrolyte_density_g_mL": null,
+      "liquid_plasticizer_wt_pct": null,
+      "stack_pressure_MPa": null,
+      "electrolyte_separator_thickness_um": 30.0,
+      "operating_temp_C": 60.0,
+      "cold_test_temp_C": null,
+      "cell_format": "coin_full_cell",
+      "cell_capacity_mAh": null,
+      "cycle_life_count": 700,
+      "capacity_retention_pct": 86.0,
+      "coulombic_efficiency_pct": null,
+      "ionic_conductivity_mS_cm": null,
+      "evidence_quotes": [
+        {
+          "field_name": "areal_loading_mAh_cm2",
+          "quote": "cm2, an areal capacity of 1.17 mAh/cm2 was obtained, which corresponds to 40% of the capacity value at a low current density of 0.8 mA/",
+          "page_number": 9,
+          "section": null
+        },
+        {
+          "field_name": "cathode_active_mass_loading_mg_cm2",
+          "quote": "for the positive electrodes was 18.75 mg/cm2.",
+          "page_number": 10,
+          "section": null
+        },
+        {
+          "field_name": "electrode_diameter_mm",
+          "quote": "cathode with 4 mm diameter corresponding to a capacity of",
+          "page_number": 11,
+          "section": null
+        },
+        {
+          "field_name": "electrolyte_separator_thickness_um",
+          "quote": "(~200 cm2), thin solid electrolyte (30 μm), high current density",
+          "page_number": 8,
+          "section": null
+        },
+        {
+          "field_name": "operating_temp_C",
+          "quote": "Li7La3Zr0.4Hf0.4Sn0.4Sc0.4Ta0.4O12 pellet is tested at 60 °C in coin cell configuration with a Li metal negative electrode, a LiNi1/3Co1/3Mn1/3O2-based positive",
+          "page_number": 1,
+          "section": null
+        },
+        {
+          "field_name": "cell_format",
+          "quote": "Li7La3Zr0.4Hf0.4Sn0.4Sc0.4Ta0.4O12 pellet is tested at 60 °C in coin cell configuration with a Li metal negative electrode, a LiNi1/3Co1/3Mn1/3O2-based positive",
+          "page_number": 1,
+          "section": null
+        },
+        {
+          "field_name": "cycle_life_count",
+          "quote": "discharge capacity retention of about 92% is delivered after 700 cycles at",
+          "page_number": 1,
+          "section": null
+        },
+        {
+          "field_name": "capacity_retention_pct",
+          "quote": "life could be further increased (i.e., discharge capacity retention of 86%",
+          "page_number": 9,
+          "section": null
+        }
+      ],
+      "extraction_notes": "Extracted directly from real published PDF (s41467-022-35287-1.pdf, DOI: 10.1038/s41467-022-35287-1) via pdfplumber (13 pages, references_stripped=True) + deterministic Tier 2 verbatim-quote pipeline."
+    }
+  },
+  {
+    "example_id": "qse_natcomm_2025_ion_bridging_polyether",
+    "paper_id": "W4406712611",
+    "archetype": "high_voltage_polyether_omissions",
+    "label_en": "Ion-Bridging High-Voltage Polyether QSE — Omission Transparency (Nat. Commun. 2025)",
+    "label_zh": "离子桥联高压聚醚 QSE — 未报道项透明标注（Nat. Commun. 2025）",
+    "label_zh_hk": "離子橋聯高壓聚醚 QSE — 未報道項透明標註（Nat. Commun. 2025）",
+    "metrics": {
+      "paper_id": "W4406712611",
+      "document_title": "Ion bridging enables high-voltage polyether electrolytes for quasi-solid-state batteries",
+      "source_filename": "1.pdf",
+      "track": "qse_lmb",
+      "electrolyte_system": "All-Solid-State Electrolyte (SSB)",
+      "cathode_material": "NCM811",
+      "anode_material": "Li Metal",
+      "areal_loading_mAh_cm2": null,
+      "cathode_active_mass_loading_mg_cm2": 5.0,
+      "electrode_diameter_mm": null,
+      "reported_np_ratio": 1.12,
+      "li_foil_thickness_um": null,
+      "anode_free": false,
+      "reported_ec_ratio_g_Ah": null,
+      "reported_ec_ratio_uL_mAh": null,
+      "electrolyte_volume_uL": null,
+      "electrolyte_density_g_mL": null,
+      "liquid_plasticizer_wt_pct": null,
+      "stack_pressure_MPa": null,
+      "electrolyte_separator_thickness_um": null,
+      "operating_temp_C": 20.0,
+      "cold_test_temp_C": null,
+      "cell_format": "multi_layer_pouch",
+      "cell_capacity_mAh": 4000.0,
+      "cycle_life_count": 280,
+      "capacity_retention_pct": 91.7,
+      "coulombic_efficiency_pct": 98.4,
+      "ionic_conductivity_mS_cm": 1.0,
+      "evidence_quotes": [
+        {
+          "field_name": "cathode_active_mass_loading_mg_cm2",
+          "quote": "Instruments) using 4.5 V Li||LCO cells with a LCO loading of ~5 mg cm−2",
+          "page_number": 10,
+          "section": null
+        },
+        {
+          "field_name": "reported_np_ratio",
+          "quote": "Ampere-hour-level quasi-solid-state batteries of SiO-graphite||LiNi0.8Mn0.1Co0.1O2 (10 Ah, N/P ratio of 1.12, 303 Wh kg−1 at 0.1 C based",
+          "page_number": 1,
+          "section": null
+        },
+        {
+          "field_name": "operating_temp_C",
+          "quote": "high ionic conductivity of 1.01 mS cm−1 at 20 °C with the lowest activation energy of 0.16 eV among various PDOL-based electrolytes, displaying a favorable Li+ transport characteristic (Fig.",
+          "page_number": 3,
+          "section": null
+        },
+        {
+          "field_name": "cell_format",
+          "quote": "LiNi0.8Mn0.1Co0.1O2 (NMC811) system, the 4 Ah pouch cell with Zn-IBPE",
+          "page_number": 2,
+          "section": null
+        },
+        {
+          "field_name": "cell_capacity_mAh",
+          "quote": "LiNi0.8Mn0.1Co0.1O2 (NMC811) system, the 4 Ah pouch cell with Zn-IBPE",
+          "page_number": 2,
+          "section": null
+        },
+        {
+          "field_name": "cycle_life_count",
+          "quote": "exhibits 92% capacity retention over 280 cycles at a current density of",
+          "page_number": 2,
+          "section": null
+        },
+        {
+          "field_name": "capacity_retention_pct",
+          "quote": "maintained a capacity retention of 91.7% over 500 cycles at 0.2 C.",
+          "page_number": 2,
+          "section": null
+        },
+        {
+          "field_name": "coulombic_efficiency_pct",
+          "quote": "2c, the Li||Cu cell incorporating Zn-IBPE delivers an average CE of 98.4% ± 1.07% over 1450",
+          "page_number": 3,
+          "section": null
+        },
+        {
+          "field_name": "ionic_conductivity_mS_cm",
+          "quote": "Recently, in-situ polymerization strategies have been proposed to prepare in-built polyether electrolytes with high ionic conductivities (around 1 mS cm−1 at room temperature) and low interfacial",
+          "page_number": 1,
+          "section": null
+        }
+      ],
+      "extraction_notes": "Extracted directly from real published PDF (1.pdf, DOI: 10.1038/s41467-025-56324-9) via pdfplumber (12 pages, references_stripped=True) + deterministic Tier 2 verbatim-quote pipeline."
+    }
+  }
+]

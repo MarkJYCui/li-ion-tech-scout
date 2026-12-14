@@ -1,0 +1,334 @@
+[
+  {
+    "example_id": "ssb_nature_2023_interface_design",
+    "paper_id": "W4387949081",
+    "archetype": "low_pressure_interface_study",
+    "label_en": "Interface Design for All-Solid-State Li Batteries — 2.5 MPa Study (Nature 2023)",
+    "label_zh": "全固态锂电池界面设计 — 2.5 MPa 研究（Nature 2023）",
+    "label_zh_hk": "全固態鋰電池界面設計 — 2.5 MPa 研究（Nature 2023）",
+    "metrics": {
+      "paper_id": "W4387949081",
+      "document_title": "Interface design for all-solid-state lithium batteries",
+      "source_filename": "s41586-023-06653-w.pdf",
+      "track": "ssb",
+      "electrolyte_system": "Sulfide All-Solid-State Electrolyte (SSB)",
+      "cathode_material": "NCM811",
+      "anode_material": "Li Metal",
+      "areal_loading_mAh_cm2": 7.64,
+      "cathode_active_mass_loading_mg_cm2": 25.5,
+      "electrode_diameter_mm": null,
+      "reported_np_ratio": null,
+      "li_foil_thickness_um": null,
+      "anode_free": false,
+      "reported_ec_ratio_g_Ah": null,
+      "reported_ec_ratio_uL_mAh": null,
+      "electrolyte_volume_uL": null,
+      "electrolyte_density_g_mL": null,
+      "liquid_plasticizer_wt_pct": null,
+      "stack_pressure_MPa": 2.5,
+      "electrolyte_separator_thickness_um": null,
+      "operating_temp_C": 25.0,
+      "cold_test_temp_C": null,
+      "cell_format": "symmetric_or_half_cell",
+      "cell_capacity_mAh": null,
+      "cycle_life_count": 300,
+      "capacity_retention_pct": 80.0,
+      "coulombic_efficiency_pct": null,
+      "ionic_conductivity_mS_cm": null,
+      "evidence_quotes": [
+        {
+          "field_name": "areal_loading_mAh_cm2",
+          "quote": "high cathode loading of 7.64 mAh cm−2 at 80 °C (1C = 200 mAh g−1).",
+          "page_number": 5,
+          "section": null
+        },
+        {
+          "field_name": "cathode_active_mass_loading_mg_cm2",
+          "quote": "160 5.1 mAh cm−2 (25.5 mg cm−2) at increasing currents",
+          "page_number": 4,
+          "section": null
+        },
+        {
+          "field_name": "stack_pressure_MPa",
+          "quote": "with a cell-level energy density of 310 Wh kg−1 at a low stack pressure of 2.5 MPa.",
+          "page_number": 1,
+          "section": null
+        },
+        {
+          "field_name": "operating_temp_C",
+          "quote": "with 1.2 mA cm−2 at 1.2 mAh cm−2 for >2,700 h at 25 °C (Fig.",
+          "page_number": 3,
+          "section": null
+        },
+        {
+          "field_name": "cell_format",
+          "quote": "The CCDs of Li/Li6PS5Cl/Li symmetric cells using",
+          "page_number": 3,
+          "section": null
+        },
+        {
+          "field_name": "cycle_life_count",
+          "quote": "80 °C also provided a reversible capacity of 1.5 mAh cm−2 for 300 cycles",
+          "page_number": 5,
+          "section": null
+        },
+        {
+          "field_name": "capacity_retention_pct",
+          "quote": "for 40 cycles with a capacity retention of 80% (Fig.",
+          "page_number": 6,
+          "section": null
+        }
+      ],
+      "extraction_notes": "Extracted directly from real published PDF (s41586-023-06653-w.pdf, DOI: 10.1038/s41586-023-06653-w) via pdfplumber (7 pages, references_stripped=True) + deterministic Tier 2 verbatim-quote pipeline."
+    }
+  },
+  {
+    "example_id": "ssb_nature_2025_ductile_sei",
+    "paper_id": "W4415668517",
+    "archetype": "ductile_sei_low_temp_coin",
+    "label_en": "Ductile Solid Electrolyte Interphase for SSB — N/P 2.43 & -30 °C (Nature 2025)",
+    "label_zh": "SSB 韧性固体电解质界面相 — N/P 2.43 与 -30 °C（Nature 2025）",
+    "label_zh_hk": "SSB 韌性固體電解質界面相 — N/P 2.43 與 -30 °C（Nature 2025）",
+    "metrics": {
+      "paper_id": "W4415668517",
+      "document_title": "A ductile solid electrolyte interphase for solid-state batteries",
+      "source_filename": "s41586-025-09675-8.pdf",
+      "track": "ssb",
+      "electrolyte_system": "Solid Polymer Electrolyte (SPE)",
+      "cathode_material": "NCM811",
+      "anode_material": "Li Metal",
+      "areal_loading_mAh_cm2": 5.0,
+      "cathode_active_mass_loading_mg_cm2": 22.9,
+      "electrode_diameter_mm": null,
+      "reported_np_ratio": 2.43,
+      "li_foil_thickness_um": null,
+      "anode_free": false,
+      "reported_ec_ratio_g_Ah": null,
+      "reported_ec_ratio_uL_mAh": null,
+      "electrolyte_volume_uL": null,
+      "electrolyte_density_g_mL": null,
+      "liquid_plasticizer_wt_pct": null,
+      "stack_pressure_MPa": null,
+      "electrolyte_separator_thickness_um": null,
+      "operating_temp_C": 25.0,
+      "cold_test_temp_C": -30.0,
+      "cell_format": "coin_full_cell",
+      "cell_capacity_mAh": null,
+      "cycle_life_count": 500,
+      "capacity_retention_pct": 88.0,
+      "coulombic_efficiency_pct": null,
+      "ionic_conductivity_mS_cm": 1.0,
+      "evidence_quotes": [
+        {
+          "field_name": "areal_loading_mAh_cm2",
+          "quote": "current density of 5 mA cm–2 and an areal capacity of 5 mAh cm–2 (ref.",
+          "page_number": 1,
+          "section": null
+        },
+        {
+          "field_name": "cathode_active_mass_loading_mg_cm2",
+          "quote": "high mass loading of 22.9 mg cm−2 and a diameter of 8 mm was prepared",
+          "page_number": 8,
+          "section": null
+        },
+        {
+          "field_name": "reported_np_ratio",
+          "quote": "1.5 N/P ratio = 2.43 20",
+          "page_number": 5,
+          "section": null
+        },
+        {
+          "field_name": "cold_test_temp_C",
+          "quote": "PALA also has an obviously higher ionic conductivity of 2.18 × 10−4 S cm−1 at −30 °C than PVDF (4.91 × 10−5 S cm−1)",
+          "page_number": 3,
+          "section": null
+        },
+        {
+          "field_name": "operating_temp_C",
+          "quote": "and 9.65 × 10−4 S cm−1, respectively, at 25 °C, both much higher than",
+          "page_number": 3,
+          "section": null
+        },
+        {
+          "field_name": "cell_format",
+          "quote": "Solid-state CR2032 NCM811||Li cells were assembled in an argon-filled",
+          "page_number": 9,
+          "section": null
+        },
+        {
+          "field_name": "cycle_life_count",
+          "quote": "cycles at 25 °C and 5 C, and can be cycled steadily over 500 cycles.",
+          "page_number": 4,
+          "section": null
+        },
+        {
+          "field_name": "capacity_retention_pct",
+          "quote": "29a), with a capacity retention of 88.0% after 300",
+          "page_number": 4,
+          "section": null
+        },
+        {
+          "field_name": "ionic_conductivity_mS_cm",
+          "quote": "Unfortunately, even when the ionic conductivity of CSPEs is increased up to 1 mS cm–1, the batteries are still far from",
+          "page_number": 1,
+          "section": null
+        }
+      ],
+      "extraction_notes": "Extracted directly from real published PDF (s41586-025-09675-8.pdf, DOI: 10.1038/s41586-025-09675-8) via pdfplumber (9 pages, references_stripped=True) + deterministic Tier 2 verbatim-quote pipeline."
+    }
+  },
+  {
+    "example_id": "ssb_natnano_2023_dielectric_composite",
+    "paper_id": "W4323659943",
+    "archetype": "dielectric_composite_pouch",
+    "label_en": "Dielectric Composite SSB — Single-Layer Pouch & -20 °C (Nat. Nanotechnol. 2023)",
+    "label_zh": "介电复合 SSB — 单层软包与 -20 °C（Nat. Nanotechnol. 2023）",
+    "label_zh_hk": "介電複合 SSB — 單層軟包與 -20 °C（Nat. Nanotechnol. 2023）",
+    "metrics": {
+      "paper_id": "W4323659943",
+      "document_title": "A dielectric electrolyte composite with high lithium-ion conductivity for high-voltage solid-state lithium metal batteries",
+      "source_filename": "s41565-023-01341-2.pdf",
+      "track": "ssb",
+      "electrolyte_system": "Oxide / Garnet Solid Electrolyte (SSB)",
+      "cathode_material": "NCM811",
+      "anode_material": "Li Metal",
+      "areal_loading_mAh_cm2": null,
+      "cathode_active_mass_loading_mg_cm2": 5.0,
+      "electrode_diameter_mm": null,
+      "reported_np_ratio": null,
+      "li_foil_thickness_um": null,
+      "anode_free": false,
+      "reported_ec_ratio_g_Ah": null,
+      "reported_ec_ratio_uL_mAh": null,
+      "electrolyte_volume_uL": null,
+      "electrolyte_density_g_mL": null,
+      "liquid_plasticizer_wt_pct": null,
+      "stack_pressure_MPa": null,
+      "electrolyte_separator_thickness_um": null,
+      "operating_temp_C": 25.0,
+      "cold_test_temp_C": -20.0,
+      "cell_format": "single_layer_pouch",
+      "cell_capacity_mAh": null,
+      "cycle_life_count": 200,
+      "capacity_retention_pct": 91.3,
+      "coulombic_efficiency_pct": null,
+      "ionic_conductivity_mS_cm": null,
+      "evidence_quotes": [
+        {
+          "field_name": "cathode_active_mass_loading_mg_cm2",
+          "quote": "solid-state batteries with an active material loading of 5.0 mg cm−2. g, Cycling",
+          "page_number": 6,
+          "section": null
+        },
+        {
+          "field_name": "cold_test_temp_C",
+          "quote": "stability of the NCM811/Li solid-state batteries at −20 °C. h, Cycling stability of",
+          "page_number": 6,
+          "section": null
+        },
+        {
+          "field_name": "operating_temp_C",
+          "quote": "conductivity of the PVBL at 25 °C (8.2 × 10−4 S cm−1; Fig.",
+          "page_number": 2,
+          "section": null
+        },
+        {
+          "field_name": "cell_format",
+          "quote": "40 120 Pouch cell 40",
+          "page_number": 6,
+          "section": null
+        },
+        {
+          "field_name": "cycle_life_count",
+          "quote": "has a capacity retention of 91.3% after 200 cycles at 25 °C and 0.5 C",
+          "page_number": 7,
+          "section": null
+        },
+        {
+          "field_name": "capacity_retention_pct",
+          "quote": "has a capacity retention of 91.3% after 200 cycles at 25 °C and 0.5 C",
+          "page_number": 7,
+          "section": null
+        }
+      ],
+      "extraction_notes": "Extracted directly from real published PDF (s41565-023-01341-2.pdf, DOI: 10.1038/s41565-023-01341-2) via pdfplumber (16 pages, references_stripped=True) + deterministic Tier 2 verbatim-quote pipeline."
+    }
+  },
+  {
+    "example_id": "ssb_natmater_2021_melt_infiltration",
+    "paper_id": "W3133496828",
+    "archetype": "melt_infiltration_60c_lab_gap",
+    "label_en": "Inorganic Melt-Infiltration SSB — 15 µm / 60 °C Coin Cell (Nat. Mater. 2021)",
+    "label_zh": "无机熔渗 SSB — 15 µm / 60 °C 扣式电池（Nat. Mater. 2021）",
+    "label_zh_hk": "無機熔滲 SSB — 15 µm / 60 °C 鈕扣電池（Nat. Mater. 2021）",
+    "metrics": {
+      "paper_id": "W3133496828",
+      "document_title": "Electrolyte melt infiltration for scalable manufacturing of inorganic all-solid-state lithium-ion batteries",
+      "source_filename": "s41563-021-00943-2.pdf",
+      "track": "ssb",
+      "electrolyte_system": "All-Solid-State Electrolyte (SSB)",
+      "cathode_material": "NCM / NMC",
+      "anode_material": "Li Metal",
+      "areal_loading_mAh_cm2": null,
+      "cathode_active_mass_loading_mg_cm2": 3.5,
+      "electrode_diameter_mm": null,
+      "reported_np_ratio": null,
+      "li_foil_thickness_um": null,
+      "anode_free": false,
+      "reported_ec_ratio_g_Ah": null,
+      "reported_ec_ratio_uL_mAh": null,
+      "electrolyte_volume_uL": null,
+      "electrolyte_density_g_mL": null,
+      "liquid_plasticizer_wt_pct": null,
+      "stack_pressure_MPa": null,
+      "electrolyte_separator_thickness_um": 15.0,
+      "operating_temp_C": 60.0,
+      "cold_test_temp_C": null,
+      "cell_format": "coin_full_cell",
+      "cell_capacity_mAh": null,
+      "cycle_life_count": 100,
+      "capacity_retention_pct": 75.0,
+      "coulombic_efficiency_pct": null,
+      "ionic_conductivity_mS_cm": null,
+      "evidence_quotes": [
+        {
+          "field_name": "cathode_active_mass_loading_mg_cm2",
+          "quote": "in the cells reported were in the range of ~1–3.5 mg cm−2.",
+          "page_number": 8,
+          "section": null
+        },
+        {
+          "field_name": "electrolyte_separator_thickness_um",
+          "quote": "SSE 15 µm SSE",
+          "page_number": 3,
+          "section": null
+        },
+        {
+          "field_name": "operating_temp_C",
+          "quote": "cathodes and Li-metal anodes were cycled at 60 °C.",
+          "page_number": 8,
+          "section": null
+        },
+        {
+          "field_name": "cell_format",
+          "quote": "was sealed in a CR2032 coin cell for electrochemical measurements.",
+          "page_number": 8,
+          "section": null
+        },
+        {
+          "field_name": "cycle_life_count",
+          "quote": "4d) with a capacity retention of over 80% after 100 cycles.",
+          "page_number": 3,
+          "section": null
+        },
+        {
+          "field_name": "capacity_retention_pct",
+          "quote": "The capacity retention was 75% after 100 cycles (Fig.",
+          "page_number": 4,
+          "section": null
+        }
+      ],
+      "extraction_notes": "Extracted directly from real published PDF (s41563-021-00943-2.pdf, DOI: 10.1038/s41563-021-00943-2) via pdfplumber (9 pages, references_stripped=True) + deterministic Tier 2 verbatim-quote pipeline."
+    }
+  }
+]

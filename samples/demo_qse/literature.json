@@ -1,0 +1,702 @@
+[
+  {
+    "paper": {
+      "paper_id": "W4415358371",
+      "title": "Fluorine-oxygen co-coordination of lithium in fluorinated polymers for broad temperature quasi-solid-state batteries",
+      "authors": [
+        "Zhiyong Li",
+        "Wanming Li",
+        "Zhuo Li",
+        "Jialong Fu",
+        "Qin Chen",
+        "Hui Min Yang",
+        "Xin Guo"
+      ],
+      "last_author_pi": "Xin Guo",
+      "institutions": [
+        "State Key Laboratory of Materials Processing and Die & Mould Technology",
+        "Huazhong University of Science and Technology",
+        "Wuhan University of Science and Technology",
+        "State Key Laboratory of Refractories and Metallurgy"
+      ],
+      "countries": [
+        "CN"
+      ],
+      "year": 2025,
+      "venue": "Nature Communications",
+      "source_id": "S64187185",
+      "doi": "10.1038/s41467-025-64356-4",
+      "abstract": "Polymer-based solid-state batteries operable across broad temperatures are critical for advanced energy storage but face limitations from sluggish ion transport kinetics in polymer electrolytes. Here, we develop a fluorinated quasi-solid polymer electrolyte that balances weak Li⁺-polymer interactions with efficient salt dissociation. This electrolyte was fabricated by in situ polymerization of 2,2,3,4,4,4-hexafluorobutyl acrylate. The incorporation of -CF2- groups within 2,2,3,4,4,4-hexafluorobutyl acrylate promotes the formation a fluorine-oxygen co-coordination structure that decouples ion conduction from polymer relaxation. This mechanism creates more efficient Li⁺ transport pathways along polymer chains and surrounding solvent molecules, promoting uniform Li⁺ flux at the Li metal electrode interface. Consequently, the electrolyte exhibits 0.27 mS cm-1 conductivity at -40 °C, enabling 10 C rates and operation from -50 to 70 °C in Li | |LiNi0.8Co0.1Mn0.1O2 cells. At 20 mA g-1 and -30 °C, the 4.5 V coin cell retains 64.3% capacity of its 30 °C capacity, while cells maintain 86% capacity after 200 cycles at 60 mA g-1 and 30 °C. Extending this coordination-tuning strategy to sodium-based systems yields similar ion-transport enhancements, highlighting its broad applicability for next-generation solid-state batteries.",
+      "citation_count": 73,
+      "open_access_pdf_url": "https://www.nature.com/articles/s41467-025-64356-4.pdf",
+      "landing_page_url": "https://doi.org/10.1038/s41467-025-64356-4",
+      "source_api": "openalex",
+      "shortlisted": true
+    },
+    "extraction": {
+      "paper_id": "W4415358371",
+      "electrolyte_or_tech_class": "Solid Polymer Electrolyte (SPE)",
+      "cathode_material": "NCM811",
+      "anode_material": null,
+      "target_bottleneck": "High-voltage cathode stability",
+      "scale_signal": "Coin full cell",
+      "headline_claim": "Consequently, the electrolyte exhibits 0.27 mS cm-1 conductivity at -40 °C, enabling 10 C rates and operation from -50 to 70 °C in Li | |LiNi0.8Co0.1Mn0.1O2 cells.",
+      "relevance_score": 8.76,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": true
+  },
+  {
+    "paper": {
+      "paper_id": "W4318475796",
+      "title": "Tailoring polymer electrolyte ionic conductivity for production of low- temperature operating quasi-all-solid-state lithium metal batteries",
+      "authors": [
+        "Zhuo Li",
+        "Rui Yu",
+        "Suting Weng",
+        "Qinghua Zhang",
+        "Xuefeng Wang",
+        "Xin Guo"
+      ],
+      "last_author_pi": "Xin Guo",
+      "institutions": [
+        "State Key Laboratory of Materials Processing and Die & Mould Technology",
+        "Huazhong University of Science and Technology",
+        "Chinese Academy of Sciences",
+        "Institute of Physics",
+        "Tianmu Lake Institute of Advanced Energy Storage Technologies (China)"
+      ],
+      "countries": [
+        "CN"
+      ],
+      "year": 2023,
+      "venue": "Nature Communications",
+      "source_id": "S64187185",
+      "doi": "10.1038/s41467-023-35857-x",
+      "abstract": "The stable operation of lithium-based batteries at low temperatures is critical for applications in cold climates. However, low-temperature operations are plagued by insufficient dynamics in the bulk of the electrolyte and at electrode|electrolyte interfaces. Here, we report a quasi-solid-state polymer electrolyte with an ionic conductivity of 2.2 × 10-4 S cm-1 at -20 °C. The electrolyte is prepared via in situ polymerization using a 1,3,5-trioxane-based precursor. The polymer-based electrolyte enables a dual-layered solid electrolyte interphase formation on the Li metal electrode and stabilizes the LiNi0.8Co0.1Mn0.1O2-based positive electrode, thus improving interfacial charge-transfer at low temperatures. Consequently, the growth of dendrites at the lithium metal electrode is hindered, thus enabling stable Li||LiNi0.8Co0.1Mn0.1O2 coin and pouch cell operation even at -30 °C. In particular, we report a Li||LiNi0.8Co0.1Mn0.1O2 coin cell cycled at -20 °C and 20 mA g-1 capable of retaining more than 75% (i.e., around 151 mAh g-1) of its first discharge capacity cycle at 30 °C and same specific current.",
+      "citation_count": 411,
+      "open_access_pdf_url": "https://www.nature.com/articles/s41467-023-35857-x.pdf",
+      "landing_page_url": "https://doi.org/10.1038/s41467-023-35857-x",
+      "source_api": "openalex",
+      "shortlisted": true
+    },
+    "extraction": {
+      "paper_id": "W4318475796",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": "NCM811",
+      "anode_material": "Li Metal",
+      "target_bottleneck": "Li dendrite suppression; Low-temperature / sub-zero kinetics",
+      "scale_signal": "Pouch cell",
+      "headline_claim": "Here, we report a quasi-solid-state polymer electrolyte with an ionic conductivity of 2.2 × 10-4 S cm-1 at -20 °C.",
+      "relevance_score": 8.18,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": true
+  },
+  {
+    "paper": {
+      "paper_id": "W4311928499",
+      "title": "Unlocking the hidden chemical space in cubic-phase garnet solid electrolyte for efficient quasi-all-solid-state lithium batteries",
+      "authors": [
+        "Sung‐Kyun Jung",
+        "Hyeokjo Gwon",
+        "Hyungsub Kim",
+        "Gabin Yoon",
+        "Dongki Shin",
+        "Jihyun Hong",
+        "Changhoon Jung",
+        "Ju‐Sik Kim"
+      ],
+      "last_author_pi": "Ju‐Sik Kim",
+      "institutions": [
+        "Samsung (South Korea)",
+        "Samsung Advanced Institute of Technology (South Korea)",
+        "Samsung Electronics (South Korea)",
+        "Ulsan National Institute of Science and Technology",
+        "Korea Atomic Energy Research Institute",
+        "Korea Institute of Science and Technology"
+      ],
+      "countries": [
+        "KR"
+      ],
+      "year": 2022,
+      "venue": "Nature Communications",
+      "source_id": "S64187185",
+      "doi": "10.1038/s41467-022-35287-1",
+      "abstract": "Garnet-type Li7La3Zr2O12 (LLZO) solid electrolytes (SE) demonstrates appealing ionic conductivity properties for all-solid-state lithium metal battery applications. However, LLZO (electro)chemical stability in contact with the lithium metal electrode is not satisfactory for developing practical batteries. To circumvent this issue, we report the preparation of various doped cubic-phase LLZO SEs without vacancy formation (i.e., Li = 7.0 such as Li7La3Zr0.5Hf0.5Sc0.5Nb0.5O12 and Li7La3Zr0.4Hf0.4Sn0.4Sc0.4Ta0.4O12). The entropy-driven synthetic approach allows access to hidden chemical space in cubic-phase garnet and enables lower solid-state synthesis temperature as the cubic-phase nucleation decreases from 750 to 400 °C. We demonstrate that the SEs with Li = 7.0 show better reduction stability against lithium metal compared to SE with low lithium contents and identical atomic species (i.e., Li = 6.6 such as Li6.6La3Zr0.4Hf0.4Sn0.4Sc0.2Ta0.6O12). Moreover, when a Li7La3Zr0.4Hf0.4Sn0.4Sc0.4Ta0.4O12 pellet is tested at 60 °C in coin cell configuration with a Li metal negative electrode, a LiNi1/3Co1/3Mn1/3O2-based positive electrode and an ionic liquid-based electrolyte at the cathode|SE interface, discharge capacity retention of about 92% is delivered after 700 cycles at 0.8 mA/cm2 and 60 °C.",
+      "citation_count": 132,
+      "open_access_pdf_url": "https://www.nature.com/articles/s41467-022-35287-1.pdf",
+      "landing_page_url": "https://doi.org/10.1038/s41467-022-35287-1",
+      "source_api": "openalex",
+      "shortlisted": true
+    },
+    "extraction": {
+      "paper_id": "W4311928499",
+      "electrolyte_or_tech_class": "Oxide / Garnet Solid Electrolyte (SSB)",
+      "cathode_material": null,
+      "anode_material": "Li Metal",
+      "target_bottleneck": "Ionic conductivity / Li+ transport",
+      "scale_signal": "Coin full cell",
+      "headline_claim": "The entropy-driven synthetic approach allows access to hidden chemical space in cubic-phase garnet and enables lower solid-state synthesis temperature as the cubic-phase nucleation decreases from 750 to 400 °C.",
+      "relevance_score": 8.31,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": true
+  },
+  {
+    "paper": {
+      "paper_id": "W4406712611",
+      "title": "Ion bridging enables high-voltage polyether electrolytes for quasi-solid-state batteries",
+      "authors": [
+        "Tianyi Hou",
+        "Donghai Wang",
+        "Bowen Jiang",
+        "Yi Liu",
+        "Jia Kong",
+        "Yan‐Bing He",
+        "Yunhui Huang",
+        "Henghui Xu"
+      ],
+      "last_author_pi": "Henghui Xu",
+      "institutions": [
+        "State Key Laboratory of Materials Processing and Die & Mould Technology",
+        "Huazhong University of Science and Technology",
+        "Tongji University",
+        "Tsinghua Shenzhen International Graduate School",
+        "Tsinghua University"
+      ],
+      "countries": [
+        "CN"
+      ],
+      "year": 2025,
+      "venue": "Nature Communications",
+      "source_id": "S64187185",
+      "doi": "10.1038/s41467-025-56324-9",
+      "abstract": "Polyether electrolytes have been widely recognized for their favorable compatibility with lithium-metal, yet they are hampered by intrinsically low oxidation thresholds, limiting their potential for realizing high-energy Li-metal batteries. Here, we report a general approach involving the bridge joints between non-lithium metal ions and ethereal oxygen, which significantly enhances the oxidation stability of various polyether electrolyte systems. To demonstrate the feasibility of the ion-bridging strategy, a Zn2+ ion-bridged polyether electrolyte (Zn-IBPE) with an extending electrochemical stability window of over 5 V is prepared, which enables good cyclability in 4.5 V Li||LiCoO2 batteries. Ampere-hour-level quasi-solid-state batteries of SiO-graphite||LiNi0.8Mn0.1Co0.1O2 (10 Ah, N/P ratio of 1.12, 303 Wh kg-1 at 0.1 C based on the total weight of the pouch cells) and 60 μm-Li||LiNi0.9Mn0.05Co0.05O2 (18 Ah, N/P ratio of 2.5, 452 Wh kg-1 at 0.33 C based on the total weight of the pouch cells) pouch cells with Zn-IBPE present elevated electrochemical performance, benefiting from adequate interfacial stability. Nail penetration tests evidence high battery safety enabled by Zn-IBPE in 4 Ah graphite||LiNi0.8Mn0.1Co0.1O2 pouch cells without combustion or smoke. This work offers a pathway for designing high-voltage polymer electrolytes and a general solution for achieving high-performance quasi-solid-state batteries.",
+      "citation_count": 90,
+      "open_access_pdf_url": "https://www.nature.com/articles/s41467-025-56324-9.pdf",
+      "landing_page_url": "https://doi.org/10.1038/s41467-025-56324-9",
+      "source_api": "openalex",
+      "shortlisted": true
+    },
+    "extraction": {
+      "paper_id": "W4406712611",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": "LiCoO2 (LCO)",
+      "anode_material": "Li Metal",
+      "target_bottleneck": "Thermal safety / non-flammability; High-voltage cathode stability",
+      "scale_signal": null,
+      "headline_claim": "To demonstrate the feasibility of the ion-bridging strategy, a Zn2+ ion-bridged polyether electrolyte (Zn-IBPE) with an extending electrochemical stability window of over 5 V is prepared, which enables good cyclabilit...",
+      "relevance_score": 6.86,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": true
+  },
+  {
+    "paper": {
+      "paper_id": "W3203866265",
+      "title": "A synergistic exploitation to produce high-voltage quasi-solid-state lithium metal batteries",
+      "authors": [
+        "Junru Wu",
+        "Xianshu Wang",
+        "Qi Liu",
+        "Shuwei Wang",
+        "Dong Zhou",
+        "Feiyu Kang",
+        "Devaraj Shanmukaraj",
+        "Michel B. Armand",
+        "Teófilo Rojo",
+        "Baohua Li",
+        "Guoxiu Wang"
+      ],
+      "last_author_pi": "Guoxiu Wang",
+      "institutions": [
+        "Tsinghua Shenzhen International Graduate School",
+        "Tsinghua University",
+        "University of Technology Sydney",
+        "CIC energiGUNE",
+        "University of the Basque Country"
+      ],
+      "countries": [
+        "CN",
+        "AU",
+        "ES"
+      ],
+      "year": 2021,
+      "venue": "Nature Communications",
+      "source_id": "S64187185",
+      "doi": "10.1038/s41467-021-26073-6",
+      "abstract": "The current Li-based battery technology is limited in terms of energy contents. Therefore, several approaches are considered to improve the energy density of these energy storage devices. Here, we report the combination of a heteroatom-based gel polymer electrolyte with a hybrid cathode comprising of a Li-rich oxide active material and graphite conductive agent to produce a high-energy \"shuttle-relay\" Li metal battery, where additional capacity is generated from the electrolyte's anion shuttling at high voltages. The gel polymer electrolyte, prepared via in situ polymerization in an all-fluorinated electrolyte, shows adequate ionic conductivity (around 2 mS cm-1 at 25 °C), oxidation stability (up to 5.5 V vs Li/Li+), compatibility with Li metal and safety aspects (i.e., non-flammability). The polymeric electrolyte allows for a reversible insertion of hexafluorophosphate anions into the conductive graphite (i.e., dual-ion mechanism) after the removal of Li ions from Li-rich oxide (i.e., rocking-chair mechanism).",
+      "citation_count": 208,
+      "open_access_pdf_url": "https://www.nature.com/articles/s41467-021-26073-6.pdf",
+      "landing_page_url": "https://doi.org/10.1038/s41467-021-26073-6",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W3203866265",
+      "electrolyte_or_tech_class": "Gel-Polymer / Quasi-Solid Electrolyte (QSE)",
+      "cathode_material": null,
+      "anode_material": "Li Metal",
+      "target_bottleneck": "Thermal safety / non-flammability; High-voltage cathode stability",
+      "scale_signal": null,
+      "headline_claim": "The gel polymer electrolyte, prepared via in situ polymerization in an all-fluorinated electrolyte, shows adequate ionic conductivity (around 2 mS cm-1 at 25 °C), oxidation stability (up to 5.5 V vs Li/Li+), compatibi...",
+      "relevance_score": 8.38,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4409598432",
+      "title": "Li+-migration influencing factors and non-destructive life extension of quasi-solid-state polymer electrolytes",
+      "authors": [
+        "Peiying Li",
+        "Jinjin Hao",
+        "Shuang He",
+        "Zenghua Chang",
+        "Xiaolei Li",
+        "Rennian Wang",
+        "Wen Ma",
+        "Jiantao Wang",
+        "Yuhao Lu",
+        "Hong Li",
+        "Liqun Zhang",
+        "Weidong Zhou"
+      ],
+      "last_author_pi": "Weidong Zhou",
+      "institutions": [
+        "Beijing University of Chemical Technology",
+        "China Automotive Battery Research Institute",
+        "Chinese Academy of Sciences",
+        "Institute of Physics"
+      ],
+      "countries": [
+        "CN"
+      ],
+      "year": 2025,
+      "venue": "Nature Communications",
+      "source_id": "S64187185",
+      "doi": "10.1038/s41467-025-59020-w",
+      "abstract": "Polymer-based quasi-solid-state electrolytes (QSSE) are believed to be the most feasible candidates for solid-state batteries, but they are hindered by relatively lower ionic conductivity and narrower electrochemical window. Here, we synthesize a series of ether-free acrylates containing Li+-ligands for high-voltage-stable QSSEs. Our findings demonstrate that the polymer-involved solvation structure is critical in determining the ionic conductivity, and low-temperature crystallization of the polymer can be used for non-destructive life extension of batteries. The prepared polymers do not contain ether unit and exhibit a polymerization degree of 99% in cells without residual double-bonded monomer, endowing them with high antioxidation capability and compatibility with high-voltage positive electrodes including LiNi0.85Co0.075Mn0.075O2, 4.6 V LiCoO2 and 4.8 V Li1.13Ni0.3Mn0.57O2. The confinement of liquid in QSSEs effectively suppresses the interfacial reactions, but the residual interface reactions still gradually consume liquid electrolytes and cause capacity fading, due to the limited diffusion of the confined solvent to wet the interface. Through crystallizing the polymer matrices at -50 °C, the confined liquid in QSSEs is released and re-wets the Li-metal/polymer interface, thereby recovering the capacity and extending the life of solid-state batteries in a non-destructive manner.",
+      "citation_count": 80,
+      "open_access_pdf_url": "https://www.nature.com/articles/s41467-025-59020-w.pdf",
+      "landing_page_url": "https://doi.org/10.1038/s41467-025-59020-w",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4409598432",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": "NCM / NMC",
+      "anode_material": null,
+      "target_bottleneck": "Low-temperature / sub-zero kinetics; High-voltage cathode stability",
+      "scale_signal": null,
+      "headline_claim": "The prepared polymers do not contain ether unit and exhibit a polymerization degree of 99% in cells without residual double-bonded monomer, endowing them with high antioxidation capability and compatibility with high-...",
+      "relevance_score": 5.51,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W2979928582",
+      "title": "UV-cured gel polymer electrolytes with improved stability for advanced aqueous Li-ion batteries",
+      "authors": [
+        "Spencer A. Langevin",
+        "Bing Tan",
+        "Adam W. Freeman",
+        "Jarod C. Gagnon",
+        "Christopher M. Hoffman",
+        "Matthew W. Logan",
+        "Jeffrey P. Maranchi",
+        "Konstantinos Gerasopoulos"
+      ],
+      "last_author_pi": "Konstantinos Gerasopoulos",
+      "institutions": [
+        "Johns Hopkins University",
+        "Johns Hopkins University Applied Physics Laboratory"
+      ],
+      "countries": [
+        "US"
+      ],
+      "year": 2019,
+      "venue": "Chemical Communications",
+      "source_id": "S152760256",
+      "doi": "10.1039/c9cc06207f",
+      "abstract": "We report the development of a new class of \"water-in-salt\" electrolytes based on UV photopolymerized acrylic polymers. Incorporation of \"water-in-bisalt\" in a polymer matrix reduces water activity, expands the electrochemical stability window to 4.1 V, and dramatically improves cycle life in full cells with lithium titanate anodes compared to liquid water-based electrolytes.",
+      "citation_count": 53,
+      "open_access_pdf_url": null,
+      "landing_page_url": "https://doi.org/10.1039/c9cc06207f",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W2979928582",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": null,
+      "anode_material": null,
+      "target_bottleneck": null,
+      "scale_signal": null,
+      "headline_claim": "Incorporation of \"water-in-bisalt\" in a polymer matrix reduces water activity, expands the electrochemical stability window to 4.1 V, and dramatically improves cycle life in full cells with lithium titanate anodes com...",
+      "relevance_score": 3.19,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W3179473245",
+      "title": "Recent advancements in solid electrolytes integrated into all-solid-state 2D and 3D lithium-ion microbatteries",
+      "authors": [
+        "Albina Jetybayeva",
+        "Berik Uzakbaiuly",
+        "Aliya  Orazalinovna Mukanova",
+        "Seung‐Taek Myung",
+        "Zhumabay Bakenov"
+      ],
+      "last_author_pi": "Zhumabay Bakenov",
+      "institutions": [
+        "Nazarbayev University",
+        "Sejong University"
+      ],
+      "countries": [
+        "KZ",
+        "KR"
+      ],
+      "year": 2021,
+      "venue": "Journal of Materials Chemistry A",
+      "source_id": "S2764437742",
+      "doi": "10.1039/d1ta02652f",
+      "abstract": "This review reports progress in solid electrolytes integrated into all-solid-state 2D and 3D lithium-ion microbatteries. The latest improvements, performance and challenges of the all-solid-state 2D and 3D structured microbatteries are analyzed.",
+      "citation_count": 83,
+      "open_access_pdf_url": "https://pubs.rsc.org/en/content/articlepdf/2021/ta/d1ta02652f",
+      "landing_page_url": "https://doi.org/10.1039/d1ta02652f",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W3179473245",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": null,
+      "anode_material": null,
+      "target_bottleneck": null,
+      "scale_signal": null,
+      "headline_claim": "The latest improvements, performance and challenges of the all-solid-state 2D and 3D structured microbatteries are analyzed.",
+      "relevance_score": 2.17,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4412903510",
+      "title": "Multi‐Level Regulation of Electrostatic Microenvironment With Anion Vacancies for Low‐Lithium‐Gradient Polymer Electrolyte",
+      "authors": [
+        "Yunfa Dong",
+        "Yuhui He",
+        "Botao Yuan",
+        "Xingyu Ding",
+        "Shijie Zhong",
+        "Jianze Feng",
+        "Yupei Han",
+        "Zhezhi Liu",
+        "Lin He Xu",
+        "Ke Feng",
+        "Jiecai Han",
+        "Haichao Cheng",
+        "Chade Lv",
+        "Weidong He"
+      ],
+      "last_author_pi": "Weidong He",
+      "institutions": [
+        "Harbin Institute of Technology",
+        "Xiamen University",
+        "Chinese Academy of Sciences",
+        "Institute of Metal Research",
+        "Shenyang National Laboratory for Materials Science",
+        "University College London",
+        "Chongqing University of Science and Technology",
+        "CISDI Group (China)",
+        "China Electronics Technology Group Corporation"
+      ],
+      "countries": [
+        "CN",
+        "GB"
+      ],
+      "year": 2025,
+      "venue": "Electron",
+      "source_id": "S4387291735",
+      "doi": "10.1002/elt2.70010",
+      "abstract": "Solid‐state lithium‐metal batteries based on poly(vinylidene fluoride‐co‐hexafluoropropylene) (PVH) are frequently proposed to address the detrimental safety issue of conventional lithium‐ion batteries by eliminating the use of flammable solvents, but still face a key challenge: low capacity and sluggish charge/discharge rate due to the intrinsic large‐gradient Li+ distribution across the ionically‐inert PVH matrix. Herein, Te vacancies in form of Bi2Te3−x are proposed to polarize the PVH unit to realize efficient decoupling of lithium salts at the atomic level in PVH‐based solid polymeric electrolyte. Te vacancies in the PVH electrolyte doped with Bi2Te3−x (PVBT) induce a high‐throughput and homogenous Li+ flow within the PVH matrices and near the Li metal. Theoretical calculations show that Te vacancies own high adsorption energy with bis(trifluoromethanesulfonyl)imide anions (TFSI−), repulsive effect on Li+, and localized electron distribution, giving rise to a lithium‐ion concentration gradient of 30 mol m−3, the smallest among the PVH‐based inorganic/organic composite electrolytes. Consequently, the polarized electrolyte owns an unprecedented high‐rate battery capacity of 114 mAh g−1 at ∼700 mA g−1 and also superior capacity performances with a cathode loading of 12 mg cm−2, outperforming the state‐of‐art PVH‐based inorganic/organic composite electrolytes in Li||LiFePO4 battery. The work demonstrates an efficient strategy for achieving fast Li+ diffusion dynamics across polymeric matrices of classic solid‐state electrolytes.",
+      "citation_count": 32,
+      "open_access_pdf_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/elt2.70010",
+      "landing_page_url": "https://doi.org/10.1002/elt2.70010",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4412903510",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": "LiFePO4 (LFP)",
+      "anode_material": "Li Metal",
+      "target_bottleneck": null,
+      "scale_signal": null,
+      "headline_claim": "Consequently, the polarized electrolyte owns an unprecedented high‐rate battery capacity of 114 mAh g−1 at ∼700 mA g−1 and also superior capacity performances with a cathode loading of 12 mg cm−2, outperforming the st...",
+      "relevance_score": 5.21,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4386253613",
+      "title": "Polymer‐Based Solid‐State Electrolytes for High‐Energy‐Density Lithium‐Ion Batteries – Review",
+      "authors": [
+        "Xueyin Lu",
+        "Yumei Wang",
+        "Xiaoyu Xu",
+        "Binggong Yan",
+        "Tian Wu",
+        "Li Lü"
+      ],
+      "last_author_pi": "Li Lü",
+      "institutions": [
+        "National University of Singapore",
+        "Huaqiao University",
+        "Hubei University of Education"
+      ],
+      "countries": [
+        "SG",
+        "CN"
+      ],
+      "year": 2023,
+      "venue": "Advanced Energy Materials",
+      "source_id": "S2502627819",
+      "doi": "10.1002/aenm.202301746",
+      "abstract": "Portable electronic devices and electric vehicles have become indispensable in daily life and caused an increasing demand for high‐performance lithium‐ion batteries (LIBs) with high‐energy‐density. This work compares the intrinsic characteristics and Li + conduction mechanisms of various electrolytes, aiming at emphasizing their suitability for high‐energy‐density LIBs. Among all electrolytes, polymer‐based solid‐state electrolytes (SSEs) are the most promising candidates, as they demonstrate the most comprehensive properties. The advantages and disadvantages of commonly used polymer matrix materials of SSEs are discussed, along with typical approaches to address their limitations. As significant issues for high‐energy‐density and cycle stability, the development related to the cathode/electrolyte interfacial contact and wetting, interfacial electrochemical compatibility, and interfacial Li + conduction in LIBs employing polymer‐based SSEs, as well as the anode/electrolyte interfacial chemical stability and lithium dendrite suppression are comprehensively reviewed and analyzed. Finally, perspectives on future research directions for developing high‐energy‐density LIBs are highlighted building upon the existing literature.",
+      "citation_count": 422,
+      "open_access_pdf_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/aenm.202301746",
+      "landing_page_url": "https://doi.org/10.1002/aenm.202301746",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4386253613",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": null,
+      "anode_material": null,
+      "target_bottleneck": "Li dendrite suppression; Interfacial stability (SEI/CEI)",
+      "scale_signal": null,
+      "headline_claim": "Finally, perspectives on future research directions for developing high‐energy‐density LIBs are highlighted building upon the existing literature.",
+      "relevance_score": 3.59,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4389398624",
+      "title": "Review on Low-Temperature Electrolytes for Lithium-Ion and Lithium Metal Batteries",
+      "authors": [
+        "Sha Li Tan",
+        "Zulipiya Shadike",
+        "Xinyin Cai",
+        "Ruoqian Lin",
+        "Atsu Kludze",
+        "Oleg A. Borodin",
+        "Brett L. Lucht",
+        "Chunsheng Wang",
+        "Enyuan Hu",
+        "Kang Xu",
+        "Xiao‐Qing Yang"
+      ],
+      "last_author_pi": "Xiao‐Qing Yang",
+      "institutions": [
+        "Brookhaven National Laboratory",
+        "Shanghai Jiao Tong University",
+        "Cornell University",
+        "DEVCOM Army Research Laboratory",
+        "University of Rhode Island",
+        "University of Maryland, College Park"
+      ],
+      "countries": [
+        "US",
+        "CN"
+      ],
+      "year": 2023,
+      "venue": "Electrochemical Energy Reviews",
+      "source_id": "S4210169386",
+      "doi": "10.1007/s41918-023-00199-1",
+      "abstract": "Among various rechargeable batteries, the lithium-ion battery (LIB) stands out due to its high energy density, long cycling life, in addition to other outstanding properties. However, the capacity of LIB drops dramatically at low temperatures (LTs) below 0 °C, thus restricting its applications as a reliable power source for electric vehicles in cold climates and equipment used in the aerospace. The electrolyte engineering has proved to be one of the most effective approaches to mitigate LIB performance degradation at LTs. In this review, we summarize the important factors contributing to the deterioration in Li + transport and capacity utilization at LTs while systematically categorize the solvents, salts and additives reported in the literature. Strategies to improve the Li + transport kinetics, in the bulk electrolyte and across the interphases, are discussed. In particular, the formation mechanism of solid electrolyte interphase and its functionality for LT electrolytes are analyzed. Perspectives on the future evolution of this area are also provided. Graphical abstract",
+      "citation_count": 148,
+      "open_access_pdf_url": "https://link.springer.com/content/pdf/10.1007/s41918-023-00199-1.pdf",
+      "landing_page_url": "https://doi.org/10.1007/s41918-023-00199-1",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4389398624",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": null,
+      "anode_material": "Li Metal",
+      "target_bottleneck": "Low-temperature / sub-zero kinetics; Interfacial stability (SEI/CEI)",
+      "scale_signal": null,
+      "headline_claim": "However, the capacity of LIB drops dramatically at low temperatures (LTs) below 0 °C, thus restricting its applications as a reliable power source for electric vehicles in cold climates and equipment used in the aeros...",
+      "relevance_score": 5.29,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4396767739",
+      "title": "A locally solvent-tethered polymer electrolyte for long-life lithium metal batteries",
+      "authors": [
+        "Yanfei Zhu",
+        "Zhoujie Lao",
+        "Mengtian Zhang",
+        "Tingzheng Hou",
+        "Xiao Xiao",
+        "Zhihong Piao",
+        "Gongxun Lu",
+        "Zhiyuan Han",
+        "Runhua Gao",
+        "Lu Nie",
+        "Xinru Wu",
+        "Yanze Song",
+        "Chaoyuan Ji",
+        "Jian Wang",
+        "Guangmin Zhou"
+      ],
+      "last_author_pi": "Guangmin Zhou",
+      "institutions": [
+        "Tsinghua–Berkeley Shenzhen Institute",
+        "Tsinghua Shenzhen International Graduate School",
+        "Canadian Light Source (Canada)"
+      ],
+      "countries": [
+        "CN",
+        "CA"
+      ],
+      "year": 2024,
+      "venue": "Nature Communications",
+      "source_id": "S64187185",
+      "doi": "10.1038/s41467-024-48078-7",
+      "abstract": "Solid polymer electrolytes exhibit enhanced Li+ conductivity when plasticized with highly dielectric solvents such as N,N-dimethylformamide (DMF). However, the application of DMF-containing electrolytes in solid-state batteries is hindered by poor cycle life caused by continuous DMF degradation at the anode surface and the resulting unstable solid-electrolyte interphase. Here we report a composite polymer electrolyte with a rationally designed Hofmann-DMF coordination complex to address this issue. DMF is engineered on Hofmann frameworks as tethered ligands to construct a locally DMF-rich interface which promotes Li+ conduction through a ligand-assisted transport mechanism. A high ionic conductivity of 6.5 × 10-4 S cm-1 is achieved at room temperature. We demonstrate that the composite electrolyte effectively reduces the free shuttling and subsequent decomposition of DMF. The locally solvent-tethered electrolyte cycles stably for over 6000 h at 0.1 mA cm-2 in Li | |Li symmetric cell. When paired with sulfurized polyacrylonitrile cathodes, the full cell exhibits a prolonged cycle life of 1000 cycles at 1 C. This work will facilitate the development of practical polymer-based electrolytes with high ionic conductivity and long cycle life.",
+      "citation_count": 191,
+      "open_access_pdf_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11082227/pdf/41467_2024_Article_48078.pdf",
+      "landing_page_url": "https://doi.org/10.1038/s41467-024-48078-7",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4396767739",
+      "electrolyte_or_tech_class": "Composite Solid-State Electrolyte",
+      "cathode_material": null,
+      "anode_material": "Li Metal",
+      "target_bottleneck": "Ionic conductivity / Li+ transport",
+      "scale_signal": "Coin full cell",
+      "headline_claim": "The locally solvent-tethered electrolyte cycles stably for over 6000 h at 0.1 mA cm-2 in Li | |Li symmetric cell.",
+      "relevance_score": 8.31,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4394920130",
+      "title": "Gel polymer electrolytes for rechargeable batteries toward wide-temperature applications",
+      "authors": [
+        "Xiaoyan Zhou",
+        "Yifang Zhou",
+        "Le Yu",
+        "Luhe Qi",
+        "Kyeong-Seok Oh",
+        "Pei Hu",
+        "Sang‐Young Lee",
+        "Chaoji Chen"
+      ],
+      "last_author_pi": "Chaoji Chen",
+      "institutions": [
+        "Wuhan University",
+        "Hubei University of Technology",
+        "Yonsei University"
+      ],
+      "countries": [
+        "CN",
+        "KR"
+      ],
+      "year": 2024,
+      "venue": "Chemical Society Reviews",
+      "source_id": "S316438",
+      "doi": "10.1039/d3cs00551h",
+      "abstract": "Rechargeable batteries, typically represented by lithium-ion batteries, have taken a huge leap in energy density over the last two decades. However, they still face material/chemical challenges in ensuring safety and long service life at temperatures beyond the optimum range, primarily due to the chemical/electrochemical instabilities of conventional liquid electrolytes against aggressive electrode reactions and temperature variation. In this regard, a gel polymer electrolyte (GPE) with its liquid components immobilized and stabilized by a solid matrix, capable of retaining almost all the advantageous natures of the liquid electrolytes and circumventing the interfacial issues that exist in the all-solid-state electrolytes, is of great significance to realize rechargeable batteries with extended working temperature range. We begin this review with the main challenges faced in the development of GPEs, based on extensive literature research and our practical experience. Then, a significant section is dedicated to the requirements and design principles of GPEs for wide-temperature applications, with special attention paid to the feasibility, cost, and environmental impact. Next, the research progress of GPEs is thoroughly reviewed according to the strategies applied. In the end, we outline some prospects of GPEs related to innovations in material sciences, advanced characterizations, artificial intelligence, and environmental impact analysis, hoping to spark new research activities that ultimately bring us a step closer to realizing wide-temperature rechargeable batteries.",
+      "citation_count": 373,
+      "open_access_pdf_url": "https://pubs.rsc.org/en/content/articlepdf/2024/cs/d3cs00551h",
+      "landing_page_url": "https://doi.org/10.1039/d3cs00551h",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4394920130",
+      "electrolyte_or_tech_class": "Gel-Polymer / Quasi-Solid Electrolyte (QSE)",
+      "cathode_material": null,
+      "anode_material": null,
+      "target_bottleneck": "Low-temperature / sub-zero kinetics",
+      "scale_signal": null,
+      "headline_claim": "In the end, we outline some prospects of GPEs related to innovations in material sciences, advanced characterizations, artificial intelligence, and environmental impact analysis, hoping to spark new research activitie...",
+      "relevance_score": 6.01,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W7152128253",
+      "title": "High energy density quasi-solid-state lithium batteries using in situ polymerized gel electrolytes",
+      "authors": [
+        "Zehui Fan",
+        "Yingxin Liu",
+        "Lanhua Ma",
+        "Hang Liu",
+        "Qinghao Chen",
+        "Yi Wang",
+        "Ewa Zygadło-Monikowska",
+        "Yunhua Xu"
+      ],
+      "last_author_pi": "Yunhua Xu",
+      "institutions": [
+        "Tianjin University",
+        "Guiyang University",
+        "Warsaw University of Technology"
+      ],
+      "countries": [
+        "CN",
+        "PL"
+      ],
+      "year": 2026,
+      "venue": "Chemical Science",
+      "source_id": "S184645833",
+      "doi": "10.1039/d6sc01543c",
+      "abstract": "Commercial lithium-ion batteries that use liquid electrolytes suffer from limitations in energy density and face significant safety concerns. The adoption of quasi-solid-state electrolytes, particularly when paired with high-voltage cathodes and high-capacity anodes, offers a promising approach to address these issues. Among these, in situ polymerized gel electrolytes have garnered considerable attention due to their excellent interfacial contact with electrodes and facile fabrication process. However, constructing in situ polymerized quasi-solid-state lithium batteries that simultaneously achieve high energy density and enhanced safety remains a significant challenge. Key obstacles include the strong oxidation of high-voltage cathodes, poor interfacial stability with high-capacity anodes, and the inherent safety risks associated with high-energy-density lithium batteries. Therefore, there is an urgent need to develop innovative solutions to overcome these challenges. This review provides a comprehensive summary of recent progress in this field. In addition, future perspectives on the development of high-energy-density, safe lithium batteries prepared via in situ polymerization are discussed.",
+      "citation_count": 4,
+      "open_access_pdf_url": "https://pubs.rsc.org/en/content/articlepdf/2026/sc/d6sc01543c",
+      "landing_page_url": "https://doi.org/10.1039/d6sc01543c",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W7152128253",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": null,
+      "anode_material": null,
+      "target_bottleneck": "High-voltage cathode stability; Interfacial stability (SEI/CEI)",
+      "scale_signal": null,
+      "headline_claim": "In addition, future perspectives on the development of high-energy-density, safe lithium batteries prepared via in situ polymerization are discussed.",
+      "relevance_score": 4.26,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  }
+]

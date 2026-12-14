@@ -1,0 +1,784 @@
+[
+  {
+    "paper": {
+      "paper_id": "W4387949081",
+      "title": "Interface design for all-solid-state lithium batteries",
+      "authors": [
+        "Hongli Wan",
+        "Zeyi Wang",
+        "Weiran Zhang",
+        "Xinzi He",
+        "Chunsheng Wang"
+      ],
+      "last_author_pi": "Chunsheng Wang",
+      "institutions": [
+        "University of Maryland, College Park"
+      ],
+      "countries": [
+        "US"
+      ],
+      "year": 2023,
+      "venue": "Nature",
+      "source_id": "S137773608",
+      "doi": "10.1038/s41586-023-06653-w",
+      "abstract": "The operation of high-energy all-solid-state lithium-metal batteries at low stack pressure is challenging owing to the Li dendrite growth at the Li anodes and the high interfacial resistance at the cathodes1-4. Here we design a Mg16Bi84 interlayer at the Li/Li6PS5Cl interface to suppress the Li dendrite growth, and a F-rich interlayer on LiNi0.8Mn0.1Co0.1O2 (NMC811) cathodes to reduce the interfacial resistance. During Li plating-stripping cycles, Mg migrates from the Mg16Bi84 interlayer to the Li anode converting Mg16Bi84 into a multifunctional LiMgSx-Li3Bi-LiMg structure with the layers functioning as a solid electrolyte interphase, a porous Li3Bi sublayer and a solid binder (welding porous Li3Bi onto the Li anode), respectively. The Li3Bi sublayer with its high ionic/electronic conductivity ratio allows Li to deposit only on the Li anode surface and grow into the porous Li3Bi sublayer, which ameliorates pressure (stress) changes. The NMC811 with the F-rich interlayer converts into F-doped NMC811 cathodes owing to the electrochemical migration of the F anion into the NMC811 at a high potential of 4.3 V stabilizing the cathodes. The anode and cathode interlayer designs enable the NMC811/Li6PS5Cl/Li cell to achieve a capacity of 7.2 mAh cm-2 at 2.55 mA cm-2, and the LiNiO2/Li6PS5Cl/Li cell to achieve a capacity of 11.1 mAh cm-2 with a cell-level energy density of 310 Wh kg-1 at a low stack pressure of 2.5 MPa. The Mg16Bi84 anode interlayer and F-rich cathode interlayer provide a general solution for all-solid-state lithium-metal batteries to achieve high energy and fast charging capability at low stack pressure.",
+      "citation_count": 443,
+      "open_access_pdf_url": null,
+      "landing_page_url": "https://doi.org/10.1038/s41586-023-06653-w",
+      "source_api": "openalex",
+      "shortlisted": true
+    },
+    "extraction": {
+      "paper_id": "W4387949081",
+      "electrolyte_or_tech_class": "Sulfide All-Solid-State Electrolyte (SSB)",
+      "cathode_material": "NCM811",
+      "anode_material": "Li Metal",
+      "target_bottleneck": "Li dendrite suppression; Low stack pressure operation",
+      "scale_signal": null,
+      "headline_claim": "Here we design a Mg16Bi84 interlayer at the Li/Li6PS5Cl interface to suppress the Li dendrite growth, and a F-rich interlayer on LiNi0.8Mn0.1Co0.1O2 (NMC811) cathodes to reduce the interfacial resistance.",
+      "relevance_score": 8.77,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": true
+  },
+  {
+    "paper": {
+      "paper_id": "W4415668517",
+      "title": "A ductile solid electrolyte interphase for solid-state batteries",
+      "authors": [
+        "Jinshuo Mi",
+        "Jun Hong Yang",
+        "Likun Chen",
+        "Wenting Cui",
+        "Yuhang Li",
+        "Xufei An",
+        "Jiabin Ma",
+        "Ke Yang",
+        "Yaoshu Xie",
+        "Jie Biao",
+        "Yu Long",
+        "Huilin Ge",
+        "Bing Han",
+        "Ruohong Ke",
+        "Guanyou Xiao",
+        "Shendong Tan",
+        "Danfeng Zhang",
+        "Xing Cheng",
+        "Tingzheng Hou",
+        "Yanfei Huang",
+        "Ming Liu",
+        "Wei Zhong Lv",
+        "Lin Gan",
+        "Yan‐Bing He",
+        "Quan‐Hong Yang",
+        "Feiyu Kang"
+      ],
+      "last_author_pi": "Feiyu Kang",
+      "institutions": [
+        "Tsinghua Shenzhen International Graduate School",
+        "Tsinghua University",
+        "Tianjin University",
+        "Collaborative Innovation Center of Chemical Science and Engineering Tianjin",
+        "State Key Laboratory of Chemical Engineering",
+        "Eastern Institute of Technology, Ningbo",
+        "Shenzhen University"
+      ],
+      "countries": [
+        "CN"
+      ],
+      "year": 2025,
+      "venue": "Nature",
+      "source_id": "S137773608",
+      "doi": "10.1038/s41586-025-09675-8",
+      "abstract": "Solid-state lithium metal batteries are facing huge challenges under practical working conditions1,2. Even when the ionic conductivity of composite solid-state electrolytes is increased to 1 mS cm-1, it is still difficult to realize long-life cycling of solid-state batteries above a current density of 1 mA cm-2 and an areal capacity of 1 mAh cm-2 (ref. 3). The fundamental cause is the brittle nature of the solid-electrolyte interphase (SEI) with sluggish lithium-ion transport and the resulting lithium dendrites and severe side reactions. Here we report a ductile inorganic-rich SEI that retains its structural integrity while allowing easy ion diffusion at high current densities and areal capacities. The ductility of the SEI is ascribed to the Ag2S and AgF components, which are formed by a substitution reaction between Li2S/LiF in the SEI and AgNO3 in the dielectric composite electrolytes. Even at a high current density of 15 mA cm-2 and an areal capacity of 15 mAh cm-2, a symmetrical lithium cell with such an SEI has a long cycle life of over 4,500 hours. Furthermore, the ductile SEI also works over 7,000 hours at -30 °C, even under practical conditions of 5 mA cm-2 and 5 mAh cm-2.",
+      "citation_count": 154,
+      "open_access_pdf_url": null,
+      "landing_page_url": "https://doi.org/10.1038/s41586-025-09675-8",
+      "source_api": "openalex",
+      "shortlisted": true
+    },
+    "extraction": {
+      "paper_id": "W4415668517",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": null,
+      "anode_material": "Li Metal",
+      "target_bottleneck": "Li dendrite suppression; Interfacial stability (SEI/CEI)",
+      "scale_signal": null,
+      "headline_claim": "Even when the ionic conductivity of composite solid-state electrolytes is increased to 1 mS cm-1, it is still difficult to realize long-life cycling of solid-state batteries above a current density of 1 mA cm-2 and an...",
+      "relevance_score": 5.31,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": true
+  },
+  {
+    "paper": {
+      "paper_id": "W4323659943",
+      "title": "A dielectric electrolyte composite with high lithium-ion conductivity for high-voltage solid-state lithium metal batteries",
+      "authors": [
+        "Peiran Shi",
+        "Jiabin Ma",
+        "Ming Liu",
+        "Shaoke Guo",
+        "Yanfei Huang",
+        "Shuwei Wang",
+        "Lihan Zhang",
+        "Likun Chen",
+        "Ke Yang",
+        "Xiaotong Liu",
+        "Yuhang Li",
+        "Xufei An",
+        "Danfeng Zhang",
+        "Xing Cheng",
+        "Qidong Li",
+        "Wei Zhong Lv",
+        "Guiming Zhong",
+        "Yan‐Bing He",
+        "Feiyu Kang"
+      ],
+      "last_author_pi": "Feiyu Kang",
+      "institutions": [
+        "Tsinghua Shenzhen International Graduate School",
+        "Tsinghua University",
+        "Shenzhen University",
+        "Dalian Institute of Chemical Physics",
+        "Chinese Academy of Sciences",
+        "Dalian National Laboratory for Clean Energy"
+      ],
+      "countries": [
+        "CN"
+      ],
+      "year": 2023,
+      "venue": "Nature Nanotechnology",
+      "source_id": "S7822423",
+      "doi": "10.1038/s41565-023-01341-2",
+      "abstract": "The ionic conductivity of composite solid-state electrolytes does not meet the application requirements of solid-state lithium (Li) metal batteries owing to the harsh space charge layer of different phases and low concentration of movable Li+. Herein, we propose a robust strategy for creating high-throughput Li+ transport pathways by coupling the ceramic dielectric and electrolyte to overcome the low ionic conductivity challenge of composite solid-state electrolytes. A highly conductive and dielectric composite solid-state electrolyte is constructed by compositing the poly(vinylidene difluoride) matrix and the BaTiO3-Li0.33La0.56TiO3-x nanowires with a side-by-side heterojunction structure (PVBL). The polarized dielectric BaTiO3 greatly promotes the dissociation of Li salt to produce more movable Li+, which locally and spontaneously transfers across the interface to coupled Li0.33La0.56TiO3-x for highly efficient transport. The BaTiO3-Li0.33La0.56TiO3-x effectively restrains the formation of the space charge layer with poly(vinylidene difluoride). These coupling effects contribute to a quite high ionic conductivity (8.2 × 10-4 S cm-1) and lithium transference number (0.57) of the PVBL at 25 °C. The PVBL also homogenizes the interfacial electric field with electrodes. The LiNi0.8Co0.1Mn0.1O2/PVBL/Li solid-state batteries stably cycle 1,500 times at a current density of 180 mA g-1, and pouch batteries also exhibit an excellent electrochemical and safety performance.",
+      "citation_count": 665,
+      "open_access_pdf_url": null,
+      "landing_page_url": "https://doi.org/10.1038/s41565-023-01341-2",
+      "source_api": "openalex",
+      "shortlisted": true
+    },
+    "extraction": {
+      "paper_id": "W4323659943",
+      "electrolyte_or_tech_class": "Composite Solid-State Electrolyte",
+      "cathode_material": "NCM811",
+      "anode_material": "Li Metal",
+      "target_bottleneck": "High-voltage cathode stability; Ionic conductivity / Li+ transport",
+      "scale_signal": null,
+      "headline_claim": "These coupling effects contribute to a quite high ionic conductivity (8.2 × 10-4 S cm-1) and lithium transference number (0.57) of the PVBL at 25 °C.",
+      "relevance_score": 8.59,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": true
+  },
+  {
+    "paper": {
+      "paper_id": "W3133496828",
+      "title": "Electrolyte melt infiltration for scalable manufacturing of inorganic all-solid-state lithium-ion batteries",
+      "authors": [
+        "Yiran Xiao",
+        "Kostiantyn Turcheniuk",
+        "Aashray Narla",
+        "Ah‐Young Song",
+        "Xiaolei Ren",
+        "Alexandre Magasinski",
+        "Ayush Jain",
+        "Shirley Huang",
+        "Haewon Lee",
+        "Gleb N. Yushin"
+      ],
+      "last_author_pi": "Gleb N. Yushin",
+      "institutions": [
+        "Georgia Institute of Technology",
+        "Chongqing Technology and Business University"
+      ],
+      "countries": [
+        "US",
+        "CN"
+      ],
+      "year": 2021,
+      "venue": "Nature Materials",
+      "source_id": "S103895331",
+      "doi": "10.1038/s41563-021-00943-2",
+      "abstract": "All-solid-state lithium (Li) metal and lithium-ion batteries (ASSLBs) with inorganic solid-state electrolytes offer improved safety for electric vehicles and other applications. However, current inorganic ASSLB manufacturing technology suffers from high cost, excessive amounts of solid-state electrolyte and conductive additives, and low attainable volumetric energy density. Such a fabrication method involves separate fabrications of sintered ceramic solid-state electrolyte membranes and ASSLB electrodes, which are then carefully stacked and sintered together in a precisely controlled environment. Here we report a disruptive manufacturing technology that offers reduced manufacturing costs and improved volumetric energy density in all solid cells. Our approach mimics the low-cost fabrication of commercial Li-ion cells with liquid electrolytes, except that we utilize solid-state electrolytes with low melting points that are infiltrated into dense, thermally stable electrodes at moderately elevated temperatures (~300 °C or below) in a liquid state, and which then solidify during cooling. Nearly the same commercial equipment could be used for electrode and cell manufacturing, which substantially reduces a barrier for industry adoption. This energy-efficient method was used to fabricate inorganic ASSLBs with LiNi0.33Mn0.33Co0.33O2 cathodes and both Li4Ti5O12 and graphite anodes. The promising performance characteristics of such cells open new opportunities for the accelerated adoption of ASSLBs for safer electric transportation.",
+      "citation_count": 203,
+      "open_access_pdf_url": null,
+      "landing_page_url": "https://doi.org/10.1038/s41563-021-00943-2",
+      "source_api": "openalex",
+      "shortlisted": true
+    },
+    "extraction": {
+      "paper_id": "W3133496828",
+      "electrolyte_or_tech_class": "All-Solid-State Electrolyte (SSB)",
+      "cathode_material": null,
+      "anode_material": "Li4Ti5O12 (LTO)",
+      "target_bottleneck": null,
+      "scale_signal": null,
+      "headline_claim": "Our approach mimics the low-cost fabrication of commercial Li-ion cells with liquid electrolytes, except that we utilize solid-state electrolytes with low melting points that are infiltrated into dense, thermally stab...",
+      "relevance_score": 5.69,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": true
+  },
+  {
+    "paper": {
+      "paper_id": "W4223897790",
+      "title": "Superionic Lithium Argyrodite Electrolytes by Bromine-Doping for All-Solid-State Lithium Batteries",
+      "authors": [
+        "Zhichao Zhang",
+        "Yongtao Tian",
+        "Gaozhan Liu",
+        "Ming Wu",
+        "Hao He",
+        "Xiayin Yao"
+      ],
+      "last_author_pi": "Xiayin Yao",
+      "institutions": [
+        "Chinese Academy of Sciences",
+        "Zhengzhou University",
+        "Ningbo Institute of Industrial Technology",
+        "University of Chinese Academy of Sciences"
+      ],
+      "countries": [
+        "CN"
+      ],
+      "year": 2022,
+      "venue": "Journal of The Electrochemical Society",
+      "source_id": "S138759888",
+      "doi": "10.1149/1945-7111/ac67b4",
+      "abstract": "High energy density all-solid-state rechargeable batteries with excellent safety are considered as reliable alternative to the current lithium-ion battery. The major challenge of all-solid-state rechargeable batteries is to develop new electrolyte material with high conductivity and good stability against lithium. In this work, the argyrodite electrolytes Li 5.4 PS 4.4 Cl 1.6− x Br x (0 ≤ x ≤ 0.8) are synthesized through wet-milling method. Benefit from higher concentration of Br and the lattice softening of crystal structure, Li 5.4 PS 4.4 Cl 1.2 Br 0.4 electrolyte with the highest lithium ion conductivity of 8.17 mS cm −1 is realized. The Li/Li 5.4 PS 4.4 Cl 1.2 Br 0.4 /Li symmetric battery can stable cycle for 2500 h at 0.1 mA cm −2, showing favorable stability against lithium. The assembled LiCoO 2 /Li 5.4 PS 4.4 Cl 1.2 Br 0.4 /Li battery delivers an initial reversible capacity of 122.4 mAh g −1 with a capacity retention of 82.8% after 100 cycles. These results demonstrate a promising argyrodite electrolyte Li 5.4 PS 4.4 Cl 1.2 Br 0.4 with high ionic conductivity and favorable electrochemical stability for all-solid-state lithium battery.",
+      "citation_count": 16,
+      "open_access_pdf_url": "https://iopscience.iop.org/article/10.1149/1945-7111/ac67b4/pdf",
+      "landing_page_url": "https://doi.org/10.1149/1945-7111/ac67b4",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4223897790",
+      "electrolyte_or_tech_class": "Sulfide All-Solid-State Electrolyte (SSB)",
+      "cathode_material": null,
+      "anode_material": null,
+      "target_bottleneck": "Ionic conductivity / Li+ transport",
+      "scale_signal": null,
+      "headline_claim": "In this work, the argyrodite electrolytes Li 5.4 PS 4.4 Cl 1.6− x Br x (0 ≤ x ≤ 0.8) are synthesized through wet-milling method.",
+      "relevance_score": 6.61,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W3102646123",
+      "title": "Printable, high-performance solid-state electrolyte films",
+      "authors": [
+        "Weiwei Ping",
+        "Chengwei Wang",
+        "Ruiliu Wang",
+        "Qi Dong",
+        "Zhiwei Lin",
+        "Alexandra H. Brozena",
+        "Jiaqi Dai",
+        "Jian Luo",
+        "Liangbing Hu"
+      ],
+      "last_author_pi": "Liangbing Hu",
+      "institutions": [
+        "University of Maryland, College Park",
+        "University of California San Diego"
+      ],
+      "countries": [
+        "US"
+      ],
+      "year": 2020,
+      "venue": "Science Advances",
+      "source_id": "S2737427234",
+      "doi": "10.1126/sciadv.abc8641",
+      "abstract": "Current ceramic solid-state electrolyte (SSE) films have low ionic conductivities (10-8 to 10-5 S/cm ), attributed to the amorphous structure or volatile Li loss. Herein, we report a solution-based printing process followed by rapid (~3 s) high-temperature (~1500°C) reactive sintering for the fabrication of high-performance ceramic SSE films. The SSEs exhibit a dense, uniform structure and a superior ionic conductivity of up to 1 mS/cm. Furthermore, the fabrication time from precursor to final product is typically ~5 min, 10 to 100 times faster than conventional SSE syntheses. This printing and rapid sintering process also allows the layer-by-layer fabrication of multilayer structures without cross-contamination. As a proof of concept, we demonstrate a printed solid-state battery with conformal interfaces and excellent cycling stability. Our technique can be readily extended to other thin-film SSEs, which open previously unexplores opportunities in developing safe, high-performance solid-state batteries and other thin-film devices.",
+      "citation_count": 117,
+      "open_access_pdf_url": "https://doi.org/10.1126/sciadv.abc8641",
+      "landing_page_url": "https://doi.org/10.1126/sciadv.abc8641",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W3102646123",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": null,
+      "anode_material": null,
+      "target_bottleneck": "Ionic conductivity / Li+ transport",
+      "scale_signal": null,
+      "headline_claim": "Herein, we report a solution-based printing process followed by rapid (~3 s) high-temperature (~1500°C) reactive sintering for the fabrication of high-performance ceramic SSE films.",
+      "relevance_score": 4.41,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4410332565",
+      "title": "Establishing the Compatibility of Anolytes and Catholytes in Dual Electrolyte Solid-State Batteries",
+      "authors": [
+        "Tyler Pennebaker",
+        "Elias Sebti",
+        "Abhishek Ashwin Panchal",
+        "Chen−Jui Huang",
+        "Yulia Trenikhina",
+        "Tianyu Li",
+        "Yan Li",
+        "Yuheng Li",
+        "Stephen Kelly",
+        "Ying Shirley Meng",
+        "Pieremanuele Canepa",
+        "Raphaële J. Clément"
+      ],
+      "last_author_pi": "Raphaële J. Clément",
+      "institutions": [
+        "University of California, Santa Barbara",
+        "National University of Singapore",
+        "University of Houston",
+        "University of Chicago",
+        "Argonne National Laboratory",
+        "University of California San Diego"
+      ],
+      "countries": [
+        "US",
+        "SG"
+      ],
+      "year": 2025,
+      "venue": "ChemRxiv",
+      "source_id": "S4393918830",
+      "doi": "10.26434/chemrxiv-2025-chtzv",
+      "abstract": "In the pursuit of long-lasting, high-energy density solid-state batteries, dual solid electrolyte designs offer a unique path toward stabilizing the electrode-electrolyte interfaces in the presence of a high-voltage positive electrode and a low-voltage negative electrode. However, electrolyte pairings that form a stable interface under battery operating conditions must be identified. In this study, we used the onset reaction temperature as a proxy to assess the chemical compatibility between a chloride (Li2ZrCl6 (LZC))catholyte(ahighoxidativestabilityelectrolyte)andtwocommonthiophosphate (Li3PS4 (LPS) and Li6PS5Cl (LPSC)) anolytes (high reductive stability electrolytes). While LPS reacts with LZC starting at 90°C, the LZC–LPSC pairing appears stable up to 260°C. When heated to 300°C, the two pairings decompose to form LiCl, a layered LixZryP2S6 phase, ZrS2, ZrS3, S8, as well as γ−Li3PS4 for the LZC–LPSC pairing. Consistent with those findings, first-principles calculations show that neither pairing is thermodynamically stable. However, a higher decomposition energy is predicted for the LZC–LPSC combination, suggesting that it is kinetically stabilized up to 260°C. The LZC–LPSC interface is conductive to Li-ions, with an extremely low resistance (4.2 Ω cm−2). Furthermore, cells comprising an LZC–LPSC bilayer separating a LiNi0.8Mn0.1Co0.1O2 positive electrode and Li-In negative electrode exhibit exceptionally stable performance, with 90.0 % and 83.8 % of their initial capacity retained after 200 and 500 cycles, respectively. These findings allow us to propose several criteria for designing stable electrified interfaces for a wide range of electrochemical devices.",
+      "citation_count": 1,
+      "open_access_pdf_url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/681b77d650018ac7c5c9b5f5/original/establishing-the-compatibility-of-anolytes-and-catholytes-in-dual-electrolyte-solid-state-batteries.pdf",
+      "landing_page_url": "https://doi.org/10.26434/chemrxiv-2025-chtzv",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4410332565",
+      "electrolyte_or_tech_class": "Sulfide All-Solid-State Electrolyte (SSB)",
+      "cathode_material": null,
+      "anode_material": null,
+      "target_bottleneck": "High-voltage cathode stability",
+      "scale_signal": null,
+      "headline_claim": "In this study, we used the onset reaction temperature as a proxy to assess the chemical compatibility between a chloride (Li2ZrCl6 (LZC))catholyte(ahighoxidativestabilityelectrolyte)andtwocommonthiophosphate (Li3PS4 (...",
+      "relevance_score": 5.81,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4397004151",
+      "title": "A scalable Li-Al-Cl stratified structure for stable all-solid-state lithium metal batteries",
+      "authors": [
+        "Han Su",
+        "Jingru Li",
+        "Yu Mei Zhong",
+        "Yu Liu",
+        "Xuhong Gao",
+        "Juner Kuang",
+        "Minkang Wang",
+        "Chunxi Lin",
+        "Xiuli Wang",
+        "Jiangping Tu"
+      ],
+      "last_author_pi": "Jiangping Tu",
+      "institutions": [
+        "Zhejiang University"
+      ],
+      "countries": [
+        "CN"
+      ],
+      "year": 2024,
+      "venue": "Nature Communications",
+      "source_id": "S64187185",
+      "doi": "10.1038/s41467-024-48585-7",
+      "abstract": "Sulfides are promising electrolyte materials for all-solid-state Li metal batteries due to their high ionic conductivity and machinability. However, compatibility issues at the negative electrode/sulfide electrolyte interface hinder their practical implementation. Despite previous studies have proposed considerable strategies to improve the negative electrode/sulfide electrolyte interfacial stability, industrial-scale engineering solutions remain elusive. Here, we introduce a scalable Li-Al-Cl stratified structure, formed through the strain-activated separating behavior of thermodynamically unfavorable Li/Li9Al4 and Li/LiCl interfaces, to stabilize the negative electrode/sulfide electrolyte interface. In the Li-Al-Cl stratified structure, Li9Al4 and LiCl are enriched at the surface to serve as a robust solid electrolyte interphase and are diluted in bulk by Li metal to construct a skeleton. Enabled by its unique structural characteristic, the Li-Al-Cl stratified structure significantly enhances the stability of negative electrode/sulfide electrolyte interface. This work reports a strain-activated phase separation phenomenon and proposes a practical pathway for negative electrode/sulfide electrolyte interface engineering.",
+      "citation_count": 83,
+      "open_access_pdf_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11101657/pdf/41467_2024_Article_48585.pdf",
+      "landing_page_url": "https://doi.org/10.1038/s41467-024-48585-7",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4397004151",
+      "electrolyte_or_tech_class": "All-Solid-State Electrolyte (SSB)",
+      "cathode_material": null,
+      "anode_material": "Li Metal",
+      "target_bottleneck": "Interfacial stability (SEI/CEI); Ionic conductivity / Li+ transport",
+      "scale_signal": null,
+      "headline_claim": "This work reports a strain-activated phase separation phenomenon and proposes a practical pathway for negative electrode/sulfide electrolyte interface engineering.",
+      "relevance_score": 6.71,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4409528906",
+      "title": "Sulfide-Based Anode-Free Solid-State Batteries: Key Challenges and Emerging Solutions",
+      "authors": [
+        "Jiwei Wang",
+        "Hongli Zhu"
+      ],
+      "last_author_pi": "Hongli Zhu",
+      "institutions": [
+        "Northeastern University"
+      ],
+      "countries": [
+        "US"
+      ],
+      "year": 2025,
+      "venue": "ACS Energy Letters",
+      "source_id": "S2764414965",
+      "doi": "10.1021/acsenergylett.5c00517",
+      "abstract": "Sulfide-based anode-free solid-state batteries (AFSSBs) have emerged as a transformative technology for next-generation energy storage, offering compelling advantages in energy density, safety, and manufacturing scalability. However, these batteries face significant challenges, particularly rapid capacity degradation that currently limits their practical implementation. This comprehensive review critically examines three fundamental issues affecting AFSSBs: nonuniform lithium nucleation on bare current collectors, unstable interfaces between plated lithium and sulfide electrolytes, and formation of interfacial voids during cycling. We systematically evaluate recent strategic advances in addressing these challenges, including metal seed coatings, conversion reaction-based compounds, and carbon-based interlayers. The review also analyzes the crucial role of advanced characterization techniques, from cryo-FIB-SEM to operando methods, in understanding failure mechanisms and validating improvement strategies. Finally, we present a forward-looking perspective on research directions necessary for commercialization. This work provides a thorough framework for understanding and advancing sulfide-based AFSSBs toward practical applications in next-generation energy storage systems.",
+      "citation_count": 36,
+      "open_access_pdf_url": "https://pubs.acs.org/doi/pdf/10.1021/acsenergylett.5c00517?ref=article_openPDF",
+      "landing_page_url": "https://doi.org/10.1021/acsenergylett.5c00517",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4409528906",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": null,
+      "anode_material": "Anode-free (Cu)",
+      "target_bottleneck": null,
+      "scale_signal": null,
+      "headline_claim": "This work provides a thorough framework for understanding and advancing sulfide-based AFSSBs toward practical applications in next-generation energy storage systems.",
+      "relevance_score": 3.31,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W3199074476",
+      "title": "Carbon-free high-loading silicon anodes enabled by sulfide solid electrolytes",
+      "authors": [
+        "Darren H. S. Tan",
+        "Yu‐Ting Chen",
+        "Hedi Yang",
+        "Wurigumula Bao",
+        "Bhagath Sreenarayanan",
+        "Jean‐Marie Doux",
+        "Weikang Li",
+        "Bingyu Lu",
+        "So‐Yeon Ham",
+        "Baharak Sayahpour",
+        "Jonathan Scharf",
+        "Erik A. Wu",
+        "Grayson Deysher",
+        "Hyea Eun Han",
+        "Hoe Jin Hah",
+        "Hyeri Jeong",
+        "Jeong Beom Lee",
+        "Zheng Chen",
+        "Ying Shirley Meng"
+      ],
+      "last_author_pi": "Ying Shirley Meng",
+      "institutions": [
+        "University of California San Diego",
+        "LG (South Korea)"
+      ],
+      "countries": [
+        "US",
+        "KR"
+      ],
+      "year": 2021,
+      "venue": "Science",
+      "source_id": "S3880285",
+      "doi": "10.1126/science.abg7217",
+      "abstract": "The development of silicon anodes for lithium-ion batteries has been largely impeded by poor interfacial stability against liquid electrolytes. Here, we enabled the stable operation of a 99.9 weight % microsilicon anode by using the interface passivating properties of sulfide solid electrolytes. Bulk and surface characterization, and quantification of interfacial components, showed that such an approach eliminates continuous interfacial growth and irreversible lithium losses. Microsilicon full cells were assembled and found to achieve high areal current density, wide operating temperature range, and high areal loadings for the different cells. The promising performance can be attributed to both the desirable interfacial property between microsilicon and sulfide electrolytes and the distinctive chemomechanical behavior of the lithium-silicon alloy.",
+      "citation_count": 1074,
+      "open_access_pdf_url": "https://arxiv.org/pdf/2103.04230",
+      "landing_page_url": "https://doi.org/10.1126/science.abg7217",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W3199074476",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": null,
+      "anode_material": "Silicon",
+      "target_bottleneck": "Interfacial stability (SEI/CEI)",
+      "scale_signal": null,
+      "headline_claim": "The promising performance can be attributed to both the desirable interfacial property between microsilicon and sulfide electrolytes and the distinctive chemomechanical behavior of the lithium-silicon alloy.",
+      "relevance_score": 4.33,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4391262793",
+      "title": "Chemo-mechanical failure mechanisms of the silicon anode in solid-state batteries",
+      "authors": [
+        "Hanyu Huo",
+        "Ming Zhu Jiang",
+        "Yang Bai",
+        "Shamail Ahmed",
+        "Kerstin Volz",
+        "Hannah Hartmann",
+        "Anja Henß",
+        "Chandra Veer Singh",
+        "Dierk Raabe",
+        "Jürgen Janek"
+      ],
+      "last_author_pi": "Jürgen Janek",
+      "institutions": [
+        "Justus-Liebig-Universität Gießen",
+        "University of Oxford",
+        "Anhui University",
+        "Max-Planck-Institut für Nachhaltige Materialien",
+        "Philipps University of Marburg",
+        "University of Toronto"
+      ],
+      "countries": [
+        "DE",
+        "GB",
+        "CN",
+        "CA"
+      ],
+      "year": 2024,
+      "venue": "Nature Materials",
+      "source_id": "S103895331",
+      "doi": "10.1038/s41563-023-01792-x",
+      "abstract": "Silicon is a promising anode material due to its high theoretical specific capacity, low lithiation potential and low lithium dendrite risk. Yet, the electrochemical performance of silicon anodes in solid-state batteries is still poor (for example, low actual specific capacity and fast capacity decay), hindering practical applications. Here the chemo-mechanical failure mechanisms of composite Si/Li6PS5Cl and solid-electrolyte-free silicon anodes are revealed by combining structural and chemical characterizations with theoretical simulations. The growth of the solid electrolyte interphase at the Si|Li6PS5Cl interface causes severe resistance increase in composite anodes, explaining their fast capacity decay. Solid-electrolyte-free silicon anodes show sufficient ionic and electronic conductivities, enabling a high specific capacity. However, microscale void formation during delithiation causes larger mechanical stress at the two-dimensional interfaces of these anodes than in composite anodes. Understanding these chemo-mechanical failure mechanisms of different anode architectures and the role of interphase formation helps to provide guidelines for the design of improved electrode materials.",
+      "citation_count": 407,
+      "open_access_pdf_url": "https://www.nature.com/articles/s41563-023-01792-x.pdf",
+      "landing_page_url": "https://doi.org/10.1038/s41563-023-01792-x",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4391262793",
+      "electrolyte_or_tech_class": "Sulfide All-Solid-State Electrolyte (SSB)",
+      "cathode_material": null,
+      "anode_material": "Silicon",
+      "target_bottleneck": "Li dendrite suppression; Interfacial stability (SEI/CEI)",
+      "scale_signal": null,
+      "headline_claim": "Here the chemo-mechanical failure mechanisms of composite Si/Li6PS5Cl and solid-electrolyte-free silicon anodes are revealed by combining structural and chemical characterizations with theoretical simulations.",
+      "relevance_score": 7.33,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4379740411",
+      "title": "Dendrite initiation and propagation in lithium metal solid-state batteries",
+      "authors": [
+        "Ziyang Ning",
+        "Guanchen Li",
+        "Dominic L. R. Melvin",
+        "Yang Chen",
+        "Junfu Bu",
+        "Dominic Spencer-Jolly",
+        "Junliang Liu",
+        "Bingkun Hu",
+        "Xiangwen Gao",
+        "Johann Perera",
+        "Gong Chen",
+        "Shengda D. Pu",
+        "Shengming Zhang",
+        "Boyang Liu",
+        "Gareth O. Hartley",
+        "Andrew J. Bodey",
+        "Richard Ian Todd",
+        "Patrick S. Grant",
+        "David E.J. Armstrong",
+        "Thomas James Marrow",
+        "Charles  William Monroe",
+        "Peter George Bruce"
+      ],
+      "last_author_pi": "Peter George Bruce",
+      "institutions": [
+        "University of Oxford",
+        "The Faraday Institution",
+        "University of Glasgow",
+        "University of Bath",
+        "Diamond Light Source"
+      ],
+      "countries": [
+        "GB"
+      ],
+      "year": 2023,
+      "venue": "Nature",
+      "source_id": "S137773608",
+      "doi": "10.1038/s41586-023-05970-4",
+      "abstract": "All-solid-state batteries with a Li anode and ceramic electrolyte have the potential to deliver a step change in performance compared with today's Li-ion batteries1,2. However, Li dendrites (filaments) form on charging at practical rates and penetrate the ceramic electrolyte, leading to short circuit and cell failure3,4. Previous models of dendrite penetration have generally focused on a single process for dendrite initiation and propagation, with Li driving the crack at its tip5-9. Here we show that initiation and propagation are separate processes. Initiation arises from Li deposition into subsurface pores, by means of microcracks that connect the pores to the surface. Once filled, further charging builds pressure in the pores owing to the slow extrusion of Li (viscoplastic flow) back to the surface, leading to cracking. By contrast, dendrite propagation occurs by wedge opening, with Li driving the dry crack from the rear, not the tip. Whereas initiation is determined by the local (microscopic) fracture strength at the grain boundaries, the pore size, pore population density and current density, propagation depends on the (macroscopic) fracture toughness of the ceramic, the length of the Li dendrite (filament) that partially occupies the dry crack, current density, stack pressure and the charge capacity accessed during each cycle. Lower stack pressures suppress propagation, markedly extending the number of cycles before short circuit in cells in which dendrites have initiated.",
+      "citation_count": 709,
+      "open_access_pdf_url": "https://eprints.gla.ac.uk/300244/2/300244.pdf",
+      "landing_page_url": "https://doi.org/10.1038/s41586-023-05970-4",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4379740411",
+      "electrolyte_or_tech_class": "All-Solid-State Electrolyte (SSB)",
+      "cathode_material": null,
+      "anode_material": null,
+      "target_bottleneck": "Li dendrite suppression; Low stack pressure operation",
+      "scale_signal": null,
+      "headline_claim": "Lower stack pressures suppress propagation, markedly extending the number of cycles before short circuit in cells in which dendrites have initiated.",
+      "relevance_score": 6.17,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W3196775087",
+      "title": "A universal wet-chemistry synthesis of solid-state halide electrolytes for all-solid-state lithium-metal batteries",
+      "authors": [
+        "Changhong Wang",
+        "Jianwen Liang",
+        "Jing Li Luo",
+        "Jue Liu",
+        "Xiaona Li",
+        "Feipeng Zhao",
+        "Ruying Li",
+        "Huan Huang",
+        "Shangqian Zhao",
+        "Li Zhang",
+        "Jiantao Wang",
+        "Xueliang Andy Sun"
+      ],
+      "last_author_pi": "Xueliang Andy Sun",
+      "institutions": [
+        "Western University",
+        "Oak Ridge National Laboratory",
+        "Glabat Solid-State Battery (Canada)",
+        "China Automotive Battery Research Institute"
+      ],
+      "countries": [
+        "CA",
+        "US",
+        "CN"
+      ],
+      "year": 2021,
+      "venue": "Science Advances",
+      "source_id": "S2737427234",
+      "doi": "10.1126/sciadv.abh1896",
+      "abstract": "Solid-state halide electrolytes have gained revived research interests owing to their high ionic conductivity and high-voltage stability. However, synthesizing halide electrolytes from a liquid phase is extremely challenging because of the vulnerability of metal halides to hydrolysis. In this work, ammonium-assisted wet chemistry is reported to synthesize various solid-state halide electrolytes with an exceptional ionic conductivity (>1 microsiemens per centimeter). Microstrain-induced localized microstructure change is found to be beneficial to lithium ion transport in halide electrolytes. Furthermore, the interfacial incompatibility between halide electrolytes and lithium metal is alleviated by transforming the mixed electronic/ionic conductive interface into a lithium ion–conductive interface. Such all-solid-state lithium-metal batteries (ASSLMBs) demonstrate a high initial coulombic efficiency of 98.1% based on lithium cobalt oxide and a high discharge capacity of 166.9 microampere hours per gram based on single-crystal LiNi0.6Mn0.2Co0.2O2. This work provides universal approaches in both material synthesis and interface design for developing halide-based ASSLMBs.",
+      "citation_count": 300,
+      "open_access_pdf_url": "https://www.osti.gov/servlets/purl/2471534",
+      "landing_page_url": "https://doi.org/10.1126/sciadv.abh1896",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W3196775087",
+      "electrolyte_or_tech_class": null,
+      "cathode_material": null,
+      "anode_material": "Li Metal",
+      "target_bottleneck": "High-voltage cathode stability; Ionic conductivity / Li+ transport",
+      "scale_signal": null,
+      "headline_claim": "Such all-solid-state lithium-metal batteries (ASSLMBs) demonstrate a high initial coulombic efficiency of 98.1% based on lithium cobalt oxide and a high discharge capacity of 166.9 microampere hours per gram based on...",
+      "relevance_score": 5.31,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4414137027",
+      "title": "Revitalizing Sulfide Solid Electrolytes for All‐Solid‐State Batteries: Dry‐Air Exposure and Microwave‐Driven Regeneration",
+      "authors": [
+        "Boyeong Jang",
+        "Yong Bae Song",
+        "Ki Heon Baeck",
+        "Jong‐Young Lee",
+        "Soon‐Jae Jung",
+        "Seungwoo Choi",
+        "Hyun‐Wook Lee",
+        "Yoon Seok Jung"
+      ],
+      "last_author_pi": "Yoon Seok Jung",
+      "institutions": [
+        "Yonsei University",
+        "Yonsei University Health System",
+        "Ulsan National Institute of Science and Technology"
+      ],
+      "countries": [
+        "KR"
+      ],
+      "year": 2025,
+      "venue": "Advanced Energy Materials",
+      "source_id": "S2502627819",
+      "doi": "10.1002/aenm.202502981",
+      "abstract": "Processing sulfide solid electrolytes under dry‐air conditions at which certain levels of moisture are unavoidable poses challenges in the practical mass production of all‐solid‐state batteries (ASSBs). Herein, a facile microwave‐driven regeneration method is presented for Li 6 PS 5 Cl (LPSCl) degraded by dry‐air exposure, particularly after solvent treatment. While dry‐air exposure with a dew point of −40 °C for 6 h degrades the Li + conductivity of wet‐processed LPSCl from 3.33 to 2.55 mS cm −1 at 30 °C, microwave irradiation at 800 W for only 10 min restores 98.3% of the Li + conductivity of pristine LPSCl (3.26 mS cm −1) and maintains its electron‐insulating property. By contrast, conventional furnace heat treatment recovers only 83.8% of Li + conductivity and causes severe carbonization. Comprehensive analyses reveal that microwave heating selectively eliminates hydration layers and carbonates without inducing structural alterations or byproduct evolution. Electrochemical tests demonstrate that the microwave‐regenerated LPSCl achieves performance nearly identical to the pristine LPSCl in LiNi 0.7 Co 0.15 Mn 0.15 O 2 ||(Li‐In) cells. Its practical applicability is further validated in LiNi 0.7 Co 0.15 Mn 0.15 O 2 ||(Ag−C) pouch‐type ASSBs. This rapid, scalable, and energy‐efficient regeneration method can ensure consistent sulfide solid electrolyte performance, regardless of storage or transport history, enabling reliable large‐scale manufacturing of ASSBs.",
+      "citation_count": 14,
+      "open_access_pdf_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/aenm.202502981",
+      "landing_page_url": "https://doi.org/10.1002/aenm.202502981",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4414137027",
+      "electrolyte_or_tech_class": "Sulfide All-Solid-State Electrolyte (SSB)",
+      "cathode_material": null,
+      "anode_material": null,
+      "target_bottleneck": null,
+      "scale_signal": null,
+      "headline_claim": "Herein, a facile microwave‐driven regeneration method is presented for Li 6 PS 5 Cl (LPSCl) degraded by dry‐air exposure, particularly after solvent treatment.",
+      "relevance_score": 5.59,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  },
+  {
+    "paper": {
+      "paper_id": "W4415001609",
+      "title": "Analysis of the Electrochemical Stability of Sulfide Solid Electrolyte Dry Films for Improved Dry‐Processed Solid‐State Batteries",
+      "authors": [
+        "Maria Rosner",
+        "Şahin Cangaz",
+        "Felix Hippauf",
+        "Susanne Dörfler",
+        "Burak Aktekin",
+        "Thomas G. Meyer",
+        "Anja Henß",
+        "Thomas Abendroth",
+        "Holger Althues",
+        "Jürgen Janek",
+        "Stefan Kaskel"
+      ],
+      "last_author_pi": "Stefan Kaskel",
+      "institutions": [
+        "Fraunhofer Institute for Material and Beam Technology",
+        "Technische Universität Dresden",
+        "Justus-Liebig-Universität Gießen"
+      ],
+      "countries": [
+        "DE"
+      ],
+      "year": 2025,
+      "venue": "Advanced Functional Materials",
+      "source_id": "S135204980",
+      "doi": "10.1002/adfm.202518517",
+      "abstract": "The solvent‐free processing of cell components is attracting growing interest, as it avoids energy‐intensive drying and solvent recovery procedures. In solid‐state batteries, the dry processing of solid electrolyte (SE) films results in improved ionic conductivities compared to wet processing and eliminates degradation due to residual solvent traces. For dry processing, the binder polytetrafluoroethylene (PTFE) is widely used due to its excellent fibrillation, but it shows poor electrochemical stability at low anode potentials. Here, the influence of processing parameters on the binder structure is evaluated, and the electrochemical degradation of the dry film separators is systematically investigated (e.g., CTTA measurements) at different anode potentials (Si and Li anode). A combination of electrochemical and surface characterization at the SE dry film/anode interface is conducted. The results confirm that processing has a large influence on the stability at the dry film/anode interface. By adapting the SE dry film processing, long‐term cycling in Si||NMC pouch cells is demonstrated over more than 1300 cycles. Additionally, a high initial coulombic efficiency of 92% and an average CE of 99.7% are obtained over 100 cycles, highlighting the potential of dry film separators for the application with Si anodes.",
+      "citation_count": 19,
+      "open_access_pdf_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/adfm.202518517",
+      "landing_page_url": "https://doi.org/10.1002/adfm.202518517",
+      "source_api": "openalex",
+      "shortlisted": false
+    },
+    "extraction": {
+      "paper_id": "W4415001609",
+      "electrolyte_or_tech_class": "Sulfide All-Solid-State Electrolyte (SSB)",
+      "cathode_material": "NCM / NMC",
+      "anode_material": null,
+      "target_bottleneck": null,
+      "scale_signal": null,
+      "headline_claim": "By adapting the SE dry film processing, long‐term cycling in Si||NMC pouch cells is demonstrated over more than 1300 cycles.",
+      "relevance_score": 6.67,
+      "extraction_method": "heuristic"
+    },
+    "shortlisted": false
+  }
+]

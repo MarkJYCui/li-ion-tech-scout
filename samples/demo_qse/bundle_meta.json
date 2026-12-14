@@ -1,0 +1,42 @@
+{
+  "bundle_id": "demo_qse",
+  "track": "qse_lmb",
+  "is_primary": true,
+  "title_en": "Quasi-Solid / In-Situ Gel-Polymer Electrolytes (QSE)",
+  "title_zh": "准固态 / 原位凝胶聚合物电解质（QSE）",
+  "title_zh_hk": "準固態 / 原位凝膠聚合物電解質（QSE）",
+  "topic_en": "In-situ gel-polymer and quasi-solid electrolytes for high-safety & wide-temperature Li-metal / Li-ion batteries",
+  "topic_zh": "面向高安全与宽温域锂金属 / 锂离子电池的原位凝胶聚合物与准固态电解质",
+  "topic_zh_hk": "面向高安全與寬溫域鋰金屬 / 鋰離子電池的原位凝膠聚合物與準固態電解質",
+  "description_en": "Primary flagship offline scouting track covering in-situ polymerized gel-polymer electrolytes, low-plasticizer semi-solid pouch architectures, sub-zero anti-freezing networks, and H01M 10/0565 patent landscapes.",
+  "description_zh": "主推旗舰离线评估路线，涵盖原位聚合凝胶聚合物电解质、低增塑剂半固态软包架构、零下防冻网络以及 H01M 10/0565 专利态势。",
+  "description_zh_hk": "主推旗艦離線評估路線，涵蓋原位聚合凝膠聚合物電解質、低增塑劑半固態軟包架構、零下防凍網絡以及 H01M 10/0565 專利態勢。",
+  "default_query": {
+    "keywords": "in-situ gel polymer electrolyte quasi-solid lithium metal pouch",
+    "journal_filter": [
+      "Nature Energy",
+      "Joule",
+      "Advanced Materials",
+      "Energy & Environmental Science",
+      "Journal of Materials Chemistry A",
+      "Electrochimica Acta"
+    ],
+    "year_from": 2020,
+    "year_to": 2026,
+    "max_papers": 200,
+    "batch_size": 10
+  },
+  "default_ipc_presets": [
+    "H01M 10/0565",
+    "H01M 10/052",
+    "H01M 10/0567",
+    "H01M 10/0568",
+    "H01M 10/0569"
+  ],
+  "files": {
+    "literature": "literature.json",
+    "fulltext_examples": "fulltext_examples.json",
+    "patents_lens_csv": "patents_lens.csv",
+    "claim1_samples": "claim1_samples.json"
+  }
+}

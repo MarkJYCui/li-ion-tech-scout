@@ -1,0 +1,12 @@
+pydantic>=2.7.0
+pytest>=8.0.0
+requests>=2.31.0
+pdfplumber>=0.11.0
+pypdf>=4.2.0
+rapidfuzz>=3.9.0
+python-dotenv>=1.0.1
+google-genai>=1.0.0
+streamlit>=1.57.0
+pandas>=2.0.0
+numpy>=1.26.0
+openpyxl>=3.1.0

@@ -1,0 +1,16 @@
+[
+  {
+    "sample_id": "qse_claim1_lges",
+    "patent_number": "US11735767B2",
+    "assignee": "LG Energy Solution, Ltd.",
+    "title": "Composition for gel polymer electrolyte and lithium secondary battery including gel polymer electrolyte formed therefrom",
+    "claim_text": "1. A composition for a gel polymer electrolyte, the composition comprising: a lithium salt, an organic solvent, an oligomer represented by Formula 1, a compound represented by Formula 2, and a polymerization initiator: wherein, in Formula 1, R1 is an alkylene group having 1 to 5 carbon atoms or —R1′—O—, wherein R1′ is an alkylene group having 1 to 5 carbon atoms, R2 is an alkylene group having 1 to 5 carbon atoms or —O—R2′—, wherein R2′ is an alkylene group having 1 to 5 carbon atoms, R4, R5, R6, and R7 are each independently hydrogen or an alkyl group having 1 to 3 carbon atoms, R and R3 are each independently an aliphatic hydrocarbon group or an aromatic hydrocarbon group, each of R8 and R9 is an alkylene group having 1 to 5 carbon atoms, Ra, Rb, Rc, and Rd are each independently hydrogen or an alkyl group having 1 to 3 carbon atoms, x, y, z, and o are each independently an integer of 1 to 100, c and c1 are each independently an integer of 1 to 3, and d and d1 are each independently an integer of 0 to 2, wherein, in Formula 2, R10 is hydrogen or an alkyl group having 1 to 4 carbon atoms, R11 is an alkylene group having 1 to 6 carbon atoms which is unsubstituted or substituted with fluorine, and M is at least one alkali metal ion selected from lithium (Li), sodium (Na), or potassium (K), and A is SO3 ⊖,"
+  },
+  {
+    "sample_id": "qse_claim1_catl",
+    "patent_number": "US20250357535A1",
+    "assignee": "Contemporary Amperex Technology Co., Limited",
+    "title": "Gel polymer electrolyte and preparation method therefor, battery, charging and discharging method of battery, and electrical device",
+    "claim_text": "1. A gel polymer electrolyte, wherein the gel polymer electrolyte has a first state at a first temperature and a second state at a second temperature, the first state and the second state are mutually transitionable, the first temperature is higher than the second temperature, and a degree of crosslinking of the gel polymer electrolyte in the second state is higher than a degree of crosslinking of the gel polymer electrolyte in the first state."
+  }
+]

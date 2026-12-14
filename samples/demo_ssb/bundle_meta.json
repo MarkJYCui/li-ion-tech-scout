@@ -1,0 +1,39 @@
+{
+  "bundle_id": "demo_ssb",
+  "track": "ssb",
+  "is_primary": false,
+  "title_en": "Sulfide & Halide All-Solid-State Electrolytes (SSB)",
+  "title_zh": "硫化物与卤化物全固态电解质（SSB）",
+  "title_zh_hk": "硫化物與鹵化物全固態電解質（SSB）",
+  "topic_en": "Low-pressure sulfide argyrodite and halide all-solid-state electrolytes & dry-process interface engineering",
+  "topic_zh": "低压硫银锗矿型硫化物与卤化物全固态电解质及干法界面工程",
+  "topic_zh_hk": "低壓硫銀鍺礦型硫化物與鹵化物全固態電解質及乾法界面工程",
+  "description_en": "Secondary frontier offline scouting track covering dry-processed Li6PS5Cl argyrodite membranes, high-voltage halide catholytes, low stack-pressure anode-free pouch architectures, and H01M 10/0562 patent landscapes.",
+  "description_zh": "第二条前沿离线评估路线，涵盖干法工艺 Li6PS5Cl 硫银锗矿型膜、高压卤化物正极电解质、低堆叠压力无负极软包架构以及 H01M 10/0562 专利态势。",
+  "description_zh_hk": "第二條前沿離線評估路線，涵蓋乾法工藝 Li6PS5Cl 硫銀鍺礦型膜、高壓鹵化物正極電解質、低堆疊壓力無負極軟包架構以及 H01M 10/0562 專利態勢。",
+  "default_query": {
+    "keywords": "sulfide halide argyrodite all-solid-state electrolyte low stack pressure pouch",
+    "journal_filter": [
+      "Nature Energy",
+      "Nature Materials",
+      "Joule",
+      "Science",
+      "Energy & Environmental Science",
+      "Advanced Materials"
+    ],
+    "year_from": 2020,
+    "year_to": 2026,
+    "max_papers": 200,
+    "batch_size": 10
+  },
+  "default_ipc_presets": [
+    "H01M 10/0562",
+    "H01M 10/052"
+  ],
+  "files": {
+    "literature": "literature.json",
+    "fulltext_examples": "fulltext_examples.json",
+    "patents_lens_csv": "patents_lens.csv",
+    "claim1_samples": "claim1_samples.json"
+  }
+}

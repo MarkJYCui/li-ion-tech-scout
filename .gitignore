@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+env/
+.venv/
+venv/
+ENV/
+
+# Pytest & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+.env.local
+.streamlit/secrets.toml
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local checkpoints & generated exports
+.li_scout_checkpoints/
+checkpoints/
+*.checkpoint.json
+reports/
+exports/
+tmp/
