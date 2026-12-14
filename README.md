@@ -6,12 +6,15 @@
 
 # Li-Scout — Li-Ion Frontier Tech Scouting & Feasibility Platform
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://li-ion-tech-scout.streamlit.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](https://www.python.org/downloads/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.57%2B-FF4B4B.svg)](https://streamlit.io/)
 [![Trilingual](https://img.shields.io/badge/Language-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%EF%BC%88%E9%A6%99%E6%B8%AF%EF%BC%89-10B981.svg)](README.zh-CN.md)
 
 An interactive, trilingual (**English + 简体中文 + 繁體中文（香港）**) research intelligence and practical-feasibility platform built for **next-generation lithium-ion and lithium-metal battery** researchers and R&D teams—spanning quasi-solid / gel-polymer electrolytes (QSE), sulfide and halide all-solid-state electrolytes (SSB), high-voltage cathodes, silicon/Li-metal anodes, and liquid electrolytes.
+
+👉 **[Try it live (no installation or API key needed)](https://li-ion-tech-scout.streamlit.app/)** — [https://li-ion-tech-scout.streamlit.app/](https://li-ion-tech-scout.streamlit.app/)
 
 ---
 

@@ -6,12 +6,15 @@
 
 # Li-Scout — 鋰離子前沿技術探索與可行性平台
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://li-ion-tech-scout.streamlit.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](https://www.python.org/downloads/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.57%2B-FF4B4B.svg)](https://streamlit.io/)
 [![Trilingual](https://img.shields.io/badge/Language-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%EF%BC%88%E9%A6%99%E6%B8%AF%EF%BC%89-10B981.svg)](README.md)
 
 一個互動式、三語（**English + 简体中文 + 繁體中文（香港）**）的研究情報與實用化可行性平台，專為**下一代鋰離子與鋰金屬電池**研究人員及研發團隊打造——涵蓋準固態電解質（QSE）/ 凝膠聚合物電解質、硫化物與鹵化物全固態電解質（SSB）、高壓正極、矽 / 鋰金屬負極以及液態電解質。
+
+👉 **[線上體驗（免安裝、無須 API 密鑰）](https://li-ion-tech-scout.streamlit.app/)** — [https://li-ion-tech-scout.streamlit.app/](https://li-ion-tech-scout.streamlit.app/)
 
 ---
 
