@@ -44,14 +44,14 @@ Li-Scout connects these four stages into a single transparent workflow while let
 
 ```mermaid
 flowchart TD
-    T1["<b>Tab 1: Frontier Literature &amp; Lab Radar</b><br>OpenAlex bulk search · Global Lab/PI Radar (No API Key) · Abstract Screening"]
-    T2["<b>Tab 2: Full-Text Practical Reality Audit</b><br>Drag-and-drop PDFs · Verbatim Quotes · First-Principles N/P &amp; E/C Scorecard"]
-    T3["<b>Tab 3: Patent Landscape &amp; Paper-to-Patent</b><br>Simple Family Dedup · Assignee × CPC White-Space · Claim 1 Review"]
-    T4["<b>Tab 4: Feasibility Matrix &amp; Scouting Brief</b><br>4-Scenario Matcher · Editable 3-Stage Go/No-Go Roadmap · .docx / .xlsx / .html Export"]
+    T1["<b>Tab 1: Frontier Literature &amp; Lab Radar</b><br/>OpenAlex bulk search · Global Lab/PI Radar<br/>(No API Key) · Abstract Screening"]
+    T2["<b>Tab 2: Full-Text Practical Reality Audit</b><br/>Drag-and-drop PDFs · Verbatim Quotes<br/>First-Principles N/P &amp; E/C Scorecard"]
+    T3["<b>Tab 3: Patent Landscape &amp; Paper-to-Patent</b><br/>Simple Family Dedup · Assignee × CPC<br/>White-Space · Claim 1 Review"]
+    T4["<b>Tab 4: Feasibility Matrix &amp; Scouting Brief</b><br/>4-Scenario Matcher · Editable 3-Stage Go/No-Go Roadmap<br/>.docx / .xlsx / .html Export"]
 
-    T1 -. "Download PDFs → Upload + Auto Shortlist Link" .-> T2
-    T1 -. "Shortlisted PIs &amp; Institutions" .-> T3
-    T1 -. "Shortlisted Papers" .-> T4
+    T1 -.->|"Download PDFs<br/>Upload + Auto-Link"| T2
+    T1 -.->|"Shortlisted PIs<br/>and Institutions"| T3
+    T1 -.->|"Shortlisted<br/>Papers"| T4
     T2 --> T4
     T3 --> T4
 ```
