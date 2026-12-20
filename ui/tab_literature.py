@@ -18,7 +18,7 @@ import hashlib
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, FrozenSet, Iterable, List, Literal, Optional, Sequence, Set, Tuple
+from typing import Any, Callable, Dict, FrozenSet, Iterable, List, Literal, Optional, Sequence, Set, Tuple, Union
 
 import pandas as pd
 import streamlit as st
@@ -79,6 +79,8 @@ SWEEP_LIMIT_PRESETS: Tuple[Tuple[str, Optional[int]], ...] = (
 CARDS_PER_PAGE: int = 10
 DEFAULT_UI_CHUNK_BATCHES: int = 2
 SHORTLIST_TOAST_FLASH_KEY: str = "_t1_shortlist_toast_msg"
+SEARCH_FLASH_KEY: str = "_t1_search_flash"
+APPEND_FLASH_KEY: str = "_t1_append_flash"
 SHORTLIST_TOAST_ICON: str = ":material/bookmark_added:"
 SHORTLIST_TOP5_DONE_ICON: str = ":material/check_circle:"
 GOOGLE_AI_STUDIO_KEY_URL: str = "https://aistudio.google.com/apikey"
@@ -87,6 +89,23 @@ SEARCH_SOURCE_DISPLAY_NAMES: Dict[str, str] = {
     "openalex": "OpenAlex",
     "semantic_scholar": "Semantic Scholar",
     "europe_pmc": "Europe PMC",
+}
+
+AppendAvailabilityStatus = Literal[
+    "ready",
+    "query_mismatch",
+    "exhausted",
+    "keyless_cap_10000",
+    "fallback_limit",
+    "legacy_no_pagination",
+]
+
+APPEND_MISMATCH_FIELD_LABEL_KEYS: Dict[str, str] = {
+    "keywords": "tab1_keywords_label",
+    "journal_filter": "tab1_append_field_journals",
+    "year_range": "tab1_append_field_years",
+    "sort": "tab1_sort_label",
+    "require_abstract": "tab1_require_abstract_toggle",
 }
 
 RSC_DOI_PREFIX: str = "10.1039/"
@@ -215,6 +234,234 @@ class RadarMetrics:
     triaged_count: int
     shortlisted_count: int
     shortlisted_oa_count: int
+
+
+@dataclass(frozen=True)
+class AppendBarState:
+    """Computed Step 1 continuation / append eligibility and status context."""
+
+    status: AppendAvailabilityStatus
+    can_append: bool
+    loaded_count: int
+    total_available: int
+    source_api: str
+    mismatched_fields: Tuple[str, ...] = ()
+    next_cursor: Optional[str] = None
+    next_page: Optional[int] = None
+    pagination_per_page: Optional[int] = None
+
+
+def _normalize_journal_filter_set(
+    journals: Union[str, Sequence[str], None],
+) -> FrozenSet[str]:
+    """Normalize a journal filter string or sequence into a case- and whitespace-insensitive set."""
+    if journals is None:
+        return frozenset()
+    items = coerce_str_list(journals)
+    return frozenset(" ".join(item.strip().lower().split()) for item in items if item.strip())
+
+
+def get_append_query_mismatches(
+    active_query: Optional[SearchQueryConfig],
+    *,
+    keywords: str,
+    journal_filter: Union[str, Sequence[str], None] = (),
+    year_from: Optional[int] = None,
+    year_to: Optional[int] = None,
+    all_years: bool = False,
+    sort: str = "relevance",
+    require_abstract: bool = False,
+) -> List[str]:
+    """
+    Return the ordered list of search filter field keys that differ between
+    `active_query` and the current Step 1 UI inputs.
+
+    Compares `keywords` (trimmed/case-insensitive), `journal_filter` (normalized set),
+    `year_from`/`year_to` (respecting `all_years`), `sort`, and `require_abstract`.
+    Changing batch size (`max_papers`) or abstract backfill remains compatible.
+    """
+    if active_query is None:
+        return ["keywords"]
+
+    mismatches: List[str] = []
+
+    active_kw = " ".join((active_query.keywords or "").strip().lower().split())
+    curr_kw = " ".join((keywords or "").strip().lower().split())
+    if active_kw != curr_kw:
+        mismatches.append("keywords")
+
+    if _normalize_journal_filter_set(active_query.journal_filter) != _normalize_journal_filter_set(
+        journal_filter
+    ):
+        mismatches.append("journal_filter")
+
+    eff_year_from = None if all_years else (int(year_from) if year_from is not None else None)
+    eff_year_to = None if all_years else (int(year_to) if year_to is not None else None)
+    if (active_query.year_from, active_query.year_to) != (eff_year_from, eff_year_to):
+        mismatches.append("year_range")
+
+    active_sort = (active_query.sort or "relevance").strip().lower()
+    curr_sort = (sort or "relevance").strip().lower()
+    if active_sort != curr_sort:
+        mismatches.append("sort")
+
+    if bool(active_query.require_abstract) != bool(require_abstract):
+        mismatches.append("require_abstract")
+
+    return mismatches
+
+
+def queries_match_for_append(
+    active_query: Optional[SearchQueryConfig],
+    *,
+    keywords: str,
+    journal_filter: Union[str, Sequence[str], None] = (),
+    year_from: Optional[int] = None,
+    year_to: Optional[int] = None,
+    all_years: bool = False,
+    sort: str = "relevance",
+    require_abstract: bool = False,
+) -> bool:
+    """Return True when Step 1 search inputs match `active_query` for Load More & Append."""
+    if active_query is None:
+        return False
+    return not get_append_query_mismatches(
+        active_query,
+        keywords=keywords,
+        journal_filter=journal_filter,
+        year_from=year_from,
+        year_to=year_to,
+        all_years=all_years,
+        sort=sort,
+        require_abstract=require_abstract,
+    )
+
+
+def format_append_mismatch_fields(fields: Sequence[str], lang: str = "en") -> str:
+    """Format changed Step 1 query field keys into a localized comma/enumeration list."""
+    labels = [
+        get_text(APPEND_MISMATCH_FIELD_LABEL_KEYS[f], lang)
+        for f in fields
+        if f in APPEND_MISMATCH_FIELD_LABEL_KEYS
+    ]
+    return get_text("tab1_append_field_sep", lang).join(labels)
+
+
+def evaluate_append_state(
+    checkpoint: SweepCheckpoint,
+    entries: Sequence[LiteratureScoutEntry],
+    *,
+    keywords: str,
+    journal_filter: Union[str, Sequence[str], None] = (),
+    year_from: Optional[int] = None,
+    year_to: Optional[int] = None,
+    all_years: bool = False,
+    sort: str = "relevance",
+    require_abstract: bool = False,
+    search_meta: Optional[Dict[str, Any]] = None,
+) -> AppendBarState:
+    """Evaluate continuation eligibility and status messaging for an active search checkpoint."""
+    loaded_count = len(entries)
+    source_api = (checkpoint.source_api or "openalex").strip().lower() or "openalex"
+    meta_total = int((search_meta or {}).get("total_available") or 0)
+    total_available = max(int(checkpoint.total_available or 0), meta_total)
+
+    next_cursor = (checkpoint.next_cursor or "").strip() or None
+    next_page = checkpoint.next_page
+    pagination_per_page = checkpoint.pagination_per_page
+    exhausted_reason = (checkpoint.pagination_exhausted_reason or "").strip().lower() or None
+
+    mismatched = tuple(
+        get_append_query_mismatches(
+            checkpoint.query,
+            keywords=keywords,
+            journal_filter=journal_filter,
+            year_from=year_from,
+            year_to=year_to,
+            all_years=all_years,
+            sort=sort,
+            require_abstract=require_abstract,
+        )
+    )
+
+    if source_api != "openalex" or exhausted_reason == "fallback_limit":
+        return AppendBarState(
+            status="fallback_limit",
+            can_append=False,
+            loaded_count=loaded_count,
+            total_available=total_available,
+            source_api=source_api,
+            mismatched_fields=mismatched,
+            next_cursor=None,
+            next_page=None,
+            pagination_per_page=None,
+        )
+
+    if exhausted_reason == "keyless_cap_10000":
+        return AppendBarState(
+            status="keyless_cap_10000",
+            can_append=False,
+            loaded_count=loaded_count,
+            total_available=total_available,
+            source_api=source_api,
+            mismatched_fields=mismatched,
+            next_cursor=None,
+            next_page=None,
+            pagination_per_page=pagination_per_page,
+        )
+
+    if exhausted_reason == "exhausted" or (
+        checkpoint.has_more_results is False and next_cursor is None and next_page is None
+    ):
+        return AppendBarState(
+            status="exhausted",
+            can_append=False,
+            loaded_count=loaded_count,
+            total_available=total_available,
+            source_api=source_api,
+            mismatched_fields=mismatched,
+            next_cursor=None,
+            next_page=None,
+            pagination_per_page=pagination_per_page,
+        )
+
+    if next_cursor is None and next_page is None:
+        return AppendBarState(
+            status="legacy_no_pagination",
+            can_append=False,
+            loaded_count=loaded_count,
+            total_available=total_available,
+            source_api=source_api,
+            mismatched_fields=mismatched,
+            next_cursor=None,
+            next_page=None,
+            pagination_per_page=pagination_per_page,
+        )
+
+    if mismatched:
+        return AppendBarState(
+            status="query_mismatch",
+            can_append=False,
+            loaded_count=loaded_count,
+            total_available=total_available,
+            source_api=source_api,
+            mismatched_fields=mismatched,
+            next_cursor=next_cursor,
+            next_page=next_page,
+            pagination_per_page=pagination_per_page,
+        )
+
+    return AppendBarState(
+        status="ready",
+        can_append=True,
+        loaded_count=loaded_count,
+        total_available=total_available,
+        source_api=source_api,
+        mismatched_fields=(),
+        next_cursor=next_cursor,
+        next_page=next_page,
+        pagination_per_page=pagination_per_page,
+    )
 
 
 def has_usable_abstract(text: Optional[str], min_chars: int = DEFAULT_MIN_ABSTRACT_CHARS) -> bool:
@@ -717,6 +964,7 @@ def build_checkpoint_from_entries(
     batch_size: int = DEFAULT_BATCH_SIZE,
     max_llm_requests: Optional[int] = None,
     require_abstract: bool = False,
+    sort: str = "relevance",
     next_cursor: Optional[str] = None,
 ) -> SweepCheckpoint:
     """Create a valid `SweepCheckpoint` from any in-memory list of `LiteratureScoutEntry`."""
@@ -731,6 +979,7 @@ def build_checkpoint_from_entries(
         batch_size=batch_size if batch_size in ALLOWED_BATCH_SIZES else DEFAULT_BATCH_SIZE,
         max_llm_requests=max_llm_requests,
         require_abstract=bool(require_abstract),
+        sort=sort,
     )
     processed_ids = [e.paper.paper_id for e in entries if e.extraction is not None]
     with_abs = sum(1 for e in entries if has_usable_abstract(e.paper.abstract))
@@ -1177,6 +1426,7 @@ def render_literature_tab(
     # -------------------------------------------------------------------------
     with st.container(border=True):
         st.markdown(f"**:material/travel_explore: {t('tab1_search_section')}**")
+        st.caption(t("tab1_search_workflow_hint"))
 
         kw_col, journal_col, helper_col = st.columns([3, 3, 1.5], vertical_alignment="bottom")
         with kw_col:
@@ -1277,12 +1527,12 @@ def render_literature_tab(
                 )
             with action_cols[1]:
                 with st.container(gap="small"):
-                    st.checkbox(
+                    backfill_checked = st.checkbox(
                         t("tab1_backfill_toggle"),
                         key="t1_backfill_abstracts",
                         persist_state="session",
                     )
-                    st.checkbox(
+                    require_abstract_checked = st.checkbox(
                         t("tab1_require_abstract_toggle"),
                         help=t("tab1_require_abstract_help"),
                         key="t1_require_abstract",
@@ -1291,26 +1541,54 @@ def render_literature_tab(
         else:
             action_cols = st.columns([2.1, 2.1, 1.8], vertical_alignment="bottom")
             with action_cols[0]:
-                st.checkbox(
+                backfill_checked = st.checkbox(
                     t("tab1_backfill_toggle"),
                     key="t1_backfill_abstracts",
                     persist_state="session",
                 )
             with action_cols[1]:
-                st.checkbox(
+                require_abstract_checked = st.checkbox(
                     t("tab1_require_abstract_toggle"),
                     help=t("tab1_require_abstract_help"),
                     key="t1_require_abstract",
                     persist_state="session",
                 )
+
+        is_sweep_running = bool(st.session_state.get("lit_sweep_active", False))
+        live_ckpt_now: Optional[SweepCheckpoint] = st.session_state.get("lit_checkpoint")
+        live_entries_now: List[LiteratureScoutEntry] = st.session_state.get("lit_entries") or []
+        live_meta_now: Dict[str, Any] = st.session_state.get("lit_search_meta") or {}
+        append_state: Optional[AppendBarState] = (
+            evaluate_append_state(
+                live_ckpt_now,
+                live_entries_now,
+                keywords=keywords,
+                journal_filter=journals_raw,
+                year_from=int(year_from_val),
+                year_to=int(year_to_val),
+                all_years=all_years,
+                sort=sort_choice,
+                require_abstract=bool(require_abstract_checked),
+                search_meta=live_meta_now,
+            )
+            if (live_ckpt_now is not None and live_entries_now)
+            else None
+        )
+        fetch_btn_type: Literal["primary", "secondary"] = (
+            "secondary"
+            if (append_state is not None and append_state.can_append)
+            else "primary"
+        )
+
         with action_cols[2]:
             fetch_clicked = st.button(
                 t("tab1_btn_search"),
-                type="primary",
+                type=fetch_btn_type,
                 icon=":material/search:",
+                help=t("tab1_btn_search_help"),
                 key="t1_fetch_btn",
                 width="stretch",
-                disabled=bool(st.session_state.get("lit_sweep_active", False)),
+                disabled=is_sweep_running,
             )
 
         if fetch_clicked:
@@ -1327,8 +1605,8 @@ def render_literature_tab(
                 batch_sz = int(st.session_state.get("t1_batch_size", DEFAULT_BATCH_SIZE))
                 max_reqs_raw = int(st.session_state.get("t1_max_llm_requests", 0))
                 max_reqs = max_reqs_raw if max_reqs_raw > 0 else None
-                backfill_enabled = bool(st.session_state.get("t1_backfill_abstracts", True))
-                require_abstract = bool(st.session_state.get("t1_require_abstract", False))
+                backfill_enabled = bool(backfill_checked)
+                require_abstract = bool(require_abstract_checked)
 
                 query_cfg = SearchQueryConfig(
                     keywords=clean_kw,
@@ -1339,6 +1617,7 @@ def render_literature_tab(
                     batch_size=batch_sz,
                     max_llm_requests=max_reqs,
                     require_abstract=require_abstract,
+                    sort=sort_choice,
                 )
                 clean_openalex_key = (openalex_api_key or "").strip()
                 with st.spinner(t("tab1_search_spinner")):
@@ -1349,14 +1628,39 @@ def render_literature_tab(
                             sort=sort_choice,
                             backfill_abstracts=backfill_enabled,
                         )
+                        result_source_api = (result.source_api or "openalex").strip().lower() or "openalex"
+                        has_more_val = bool(
+                            result.has_more_results
+                            or (result.next_cursor and result_source_api == "openalex")
+                            or (result.next_page is not None and result_source_api == "openalex")
+                        )
+                        pagination_mode_val = result.pagination_mode
+                        if pagination_mode_val is None and result_source_api == "openalex":
+                            if result.next_cursor:
+                                pagination_mode_val = "cursor"
+                            elif result.next_page is not None:
+                                pagination_mode_val = "page"
+                        exhausted_reason_val = result.pagination_exhausted_reason
+                        if exhausted_reason_val is None and result_source_api != "openalex":
+                            exhausted_reason_val = "fallback_limit"
+
                         ckpt = init_sweep_checkpoint(
                             query_cfg,
                             result.papers,
                             next_cursor=result.next_cursor,
+                            next_page=result.next_page,
+                            pagination_per_page=result.pagination_per_page,
+                            pagination_mode=pagination_mode_val,
+                            has_more_results=has_more_val,
+                            pagination_exhausted_reason=exhausted_reason_val,
+                            source_api=result_source_api,
+                            total_available=result.total_available,
                         )
                         _clear_tab1_card_toggle_keys()
                         _reset_tab1_deck_filters()
                         bump_tab1_table_editor_rev()
+                        st.session_state.pop(APPEND_FLASH_KEY, None)
+                        st.session_state.pop(SEARCH_FLASH_KEY, None)
                         st.session_state["lit_checkpoint"] = ckpt
                         st.session_state["lit_entries"] = list(ckpt.entries)
                         st.session_state["lit_shortlist_ids"] = set()
@@ -1370,35 +1674,41 @@ def render_literature_tab(
                             "backfilled_s2_count": result.backfilled_s2_count,
                             "backfilled_epmc_count": result.backfilled_epmc_count,
                             "duplicates_skipped": result.duplicates_skipped,
-                            "source_api": result.source_api,
+                            "source_api": result_source_api,
                             "warnings": list(result.warnings or []),
                             "search_failed": bool(result.search_failed),
                         }
                         if not result.papers:
                             if not result.search_failed:
-                                st.warning(t("tab1_search_empty"))
-                        elif result.source_api and result.source_api != "openalex":
+                                st.session_state[SEARCH_FLASH_KEY] = (
+                                    "warning",
+                                    t("tab1_search_empty"),
+                                )
+                        elif result_source_api != "openalex":
                             source_label = SEARCH_SOURCE_DISPLAY_NAMES.get(
-                                result.source_api, result.source_api
+                                result_source_api, result_source_api
                             )
-                            st.success(
+                            st.session_state[SEARCH_FLASH_KEY] = (
+                                "success",
                                 t(
                                     "tab1_search_success_backup",
                                     count=len(result.papers),
                                     source=source_label,
                                     with_abs=ckpt.total_with_abstract,
                                     total_avail=result.total_available or len(result.papers),
-                                )
+                                ),
                             )
                         else:
-                            st.success(
+                            st.session_state[SEARCH_FLASH_KEY] = (
+                                "success",
                                 t(
                                     "tab1_search_success",
                                     count=len(result.papers),
                                     with_abs=ckpt.total_with_abstract,
                                     total_avail=result.total_available or len(result.papers),
-                                )
+                                ),
                             )
+                        st.rerun()
                     except Exception as exc:
                         st.error(
                             t(
@@ -1411,6 +1721,307 @@ def render_literature_tab(
                                 ),
                             )
                         )
+
+        # One-shot flash messages from fresh search or Load More & Append
+        for flash_key in (SEARCH_FLASH_KEY, APPEND_FLASH_KEY):
+            flash_payload = st.session_state.pop(flash_key, None)
+            if isinstance(flash_payload, tuple) and len(flash_payload) == 2:
+                flash_level, flash_text = flash_payload
+                if flash_level == "success":
+                    st.success(flash_text)
+                elif flash_level == "warning":
+                    st.warning(flash_text, icon=":material/warning:")
+                elif flash_level == "info":
+                    st.info(flash_text, icon=":material/info:")
+
+        # Continuation / Append bar (shown whenever a live search checkpoint with entries exists)
+        if live_ckpt_now is not None and live_entries_now and append_state is not None:
+            st.divider()
+            selected_batch_count = _resolve_sweep_max_papers()
+            source_label = SEARCH_SOURCE_DISPLAY_NAMES.get(
+                append_state.source_api, append_state.source_api
+            )
+            with st.container(key="t1_append_bar"):
+                bar_left, bar_right = st.columns([3.2, 1.8], vertical_alignment="center")
+                with bar_left:
+                    if append_state.total_available > 0:
+                        st.markdown(
+                            t(
+                                "tab1_append_status_with_total",
+                                loaded=append_state.loaded_count,
+                                total=max(append_state.total_available, append_state.loaded_count),
+                                source=source_label,
+                            )
+                        )
+                    else:
+                        st.markdown(
+                            t(
+                                "tab1_append_status_loaded_only",
+                                loaded=append_state.loaded_count,
+                                source=source_label,
+                            )
+                        )
+
+                    if append_state.status == "query_mismatch":
+                        changed_fields = format_append_mismatch_fields(
+                            append_state.mismatched_fields,
+                            lang=lang,
+                        )
+                        st.warning(
+                            t("tab1_append_mismatch_warn", fields=changed_fields),
+                            icon=":material/warning:",
+                        )
+                    elif append_state.status == "keyless_cap_10000":
+                        st.warning(
+                            t("tab1_append_keyless_cap_warn"),
+                            icon=":material/key:",
+                        )
+                    elif append_state.status == "exhausted":
+                        st.info(
+                            t("tab1_append_exhausted_notice"),
+                            icon=":material/check_circle:",
+                        )
+                    elif append_state.status == "fallback_limit":
+                        st.info(
+                            t("tab1_append_fallback_limit_notice", source=source_label),
+                            icon=":material/info:",
+                        )
+                    elif append_state.status == "legacy_no_pagination":
+                        st.info(
+                            t("tab1_append_legacy_notice"),
+                            icon=":material/history:",
+                        )
+
+                with bar_right:
+                    append_btn_type: Literal["primary", "secondary"] = (
+                        "primary"
+                        if (append_state.can_append and not is_sweep_running)
+                        else "secondary"
+                    )
+                    append_clicked = st.button(
+                        t("tab1_btn_append", count=selected_batch_count),
+                        type=append_btn_type,
+                        icon=":material/playlist_add:",
+                        help=t("tab1_btn_append_help"),
+                        key="t1_append_btn",
+                        width="stretch",
+                        disabled=is_sweep_running or (not append_state.can_append),
+                    )
+
+                if append_clicked:
+                    # Server-side re-validation before issuing continuation fetch
+                    rechecked_state = evaluate_append_state(
+                        live_ckpt_now,
+                        live_entries_now,
+                        keywords=keywords,
+                        journal_filter=journals_raw,
+                        year_from=int(year_from_val),
+                        year_to=int(year_to_val),
+                        all_years=all_years,
+                        sort=sort_choice,
+                        require_abstract=bool(require_abstract_checked),
+                        search_meta=live_meta_now,
+                    )
+                    if is_sweep_running or not rechecked_state.can_append:
+                        st.warning(
+                            t("tab1_append_invalid_state_warn"),
+                            icon=":material/warning:",
+                        )
+                    else:
+                        append_max = _resolve_sweep_max_papers()
+                        append_backfill = bool(backfill_checked)
+                        append_query_cfg = live_ckpt_now.query.model_copy(
+                            update={"max_papers": append_max}
+                        )
+                        existing_paper_ids = [
+                            e.paper.paper_id for e in live_ckpt_now.entries if e.paper.paper_id
+                        ]
+                        existing_dois = [
+                            e.paper.doi for e in live_ckpt_now.entries if e.paper.doi
+                        ]
+                        existing_titles = [
+                            e.paper.title for e in live_ckpt_now.entries if e.paper.title
+                        ]
+                        search_kwargs: Dict[str, Any] = {
+                            "sort": append_query_cfg.sort,
+                            "backfill_abstracts": append_backfill,
+                            "exclude_paper_ids": existing_paper_ids,
+                            "exclude_dois": existing_dois,
+                            "exclude_titles": existing_titles,
+                            "allow_s2_search_fallback": False,
+                            "allow_epmc_search_fallback": False,
+                        }
+                        if rechecked_state.next_cursor:
+                            search_kwargs["cursor"] = rechecked_state.next_cursor
+                        elif rechecked_state.next_page is not None:
+                            search_kwargs["start_page"] = rechecked_state.next_page
+                            if rechecked_state.pagination_per_page is not None:
+                                search_kwargs["pagination_per_page"] = (
+                                    rechecked_state.pagination_per_page
+                                )
+
+                        clean_openalex_key = (openalex_api_key or "").strip()
+                        with st.spinner(t("tab1_append_spinner", count=append_max)):
+                            try:
+                                client = FrontierSearchClient(openalex_api_key=clean_openalex_key)
+                                append_res = client.search_papers(
+                                    append_query_cfg,
+                                    **search_kwargs,
+                                )
+                            except Exception as exc:
+                                st.error(
+                                    t(
+                                        "tab1_append_error",
+                                        error=escape_markdown_text(
+                                            redact_api_keys(
+                                                str(exc),
+                                                extra_secrets=(gemini_api_key, openalex_api_key),
+                                            )
+                                        ),
+                                    )
+                                )
+                            else:
+                                if append_res.search_failed:
+                                    # Preserve checkpoint, entries, shortlist, and pagination untouched
+                                    detail_lines = [
+                                        redact_api_keys(
+                                            str(w),
+                                            extra_secrets=(gemini_api_key, openalex_api_key),
+                                        ).strip()
+                                        for w in (append_res.warnings or [])
+                                        if str(w).strip()
+                                    ]
+                                    warn_body = t(
+                                        "tab1_append_failed_body",
+                                        total=len(live_ckpt_now.entries),
+                                    )
+                                    if detail_lines:
+                                        details_md = "\n".join(
+                                            f"- {escape_markdown_text(line)}"
+                                            for line in detail_lines
+                                        )
+                                        warn_body = f"{warn_body}\n\n{details_md}"
+                                    st.warning(
+                                        warn_body,
+                                        title=t("tab1_append_failed_title"),
+                                        icon=":material/cloud_off:",
+                                    )
+                                else:
+                                    before_count = len(live_ckpt_now.entries)
+                                    before_with_abs = live_ckpt_now.total_with_abstract
+                                    res_source_api = (
+                                        (append_res.source_api or live_ckpt_now.source_api or "openalex")
+                                        .strip()
+                                        .lower()
+                                        or "openalex"
+                                    )
+                                    merged_has_more = bool(
+                                        append_res.has_more_results
+                                        or (append_res.next_cursor and res_source_api == "openalex")
+                                        or (
+                                            append_res.next_page is not None
+                                            and res_source_api == "openalex"
+                                        )
+                                    )
+                                    merged_mode = append_res.pagination_mode
+                                    if merged_mode is None and res_source_api == "openalex":
+                                        if append_res.next_cursor:
+                                            merged_mode = "cursor"
+                                        elif append_res.next_page is not None:
+                                            merged_mode = "page"
+                                    merged_total_available = max(
+                                        int(live_ckpt_now.total_available or 0),
+                                        int(append_res.total_available or 0),
+                                    )
+
+                                    merged_ckpt = resume_checkpoint(
+                                        live_ckpt_now,
+                                        new_papers=append_res.papers,
+                                        next_cursor=append_res.next_cursor,
+                                        next_page=append_res.next_page,
+                                        pagination_per_page=append_res.pagination_per_page,
+                                        pagination_mode=merged_mode,
+                                        has_more_results=merged_has_more,
+                                        pagination_exhausted_reason=append_res.pagination_exhausted_reason,
+                                        source_api=res_source_api,
+                                        total_available=merged_total_available,
+                                        auto_start=False,
+                                    )
+                                    preserved_sl: Set[str] = set(
+                                        st.session_state.get("lit_shortlist_ids", set())
+                                    )
+                                    sync_shortlist_flags(
+                                        merged_ckpt.entries,
+                                        preserved_sl,
+                                        merged_ckpt,
+                                    )
+                                    st.session_state["lit_checkpoint"] = merged_ckpt
+                                    st.session_state["lit_entries"] = list(merged_ckpt.entries)
+                                    st.session_state["lit_shortlist_ids"] = preserved_sl
+
+                                    prev_meta = dict(st.session_state.get("lit_search_meta") or {})
+                                    prev_s2 = max(0, int(prev_meta.get("backfilled_s2_count") or 0))
+                                    prev_epmc = max(
+                                        0, int(prev_meta.get("backfilled_epmc_count") or 0)
+                                    )
+                                    prev_dups = max(
+                                        0, int(prev_meta.get("duplicates_skipped") or 0)
+                                    )
+                                    merged_resolved = dict(prev_meta.get("resolved_sources") or {})
+                                    merged_resolved.update(append_res.resolved_sources or {})
+                                    merged_unresolved = list(
+                                        dict.fromkeys(
+                                            list(prev_meta.get("unresolved_journals") or [])
+                                            + list(append_res.unresolved_journals or [])
+                                        )
+                                    )
+                                    st.session_state["lit_search_meta"] = {
+                                        "total_available": merged_total_available,
+                                        "resolved_sources": merged_resolved,
+                                        "unresolved_journals": merged_unresolved,
+                                        "backfill_enabled": bool(
+                                            prev_meta.get("backfill_enabled", False)
+                                            or append_backfill
+                                        ),
+                                        "backfilled_s2_count": prev_s2
+                                        + max(0, int(append_res.backfilled_s2_count or 0)),
+                                        "backfilled_epmc_count": prev_epmc
+                                        + max(0, int(append_res.backfilled_epmc_count or 0)),
+                                        "duplicates_skipped": prev_dups
+                                        + max(0, int(append_res.duplicates_skipped or 0)),
+                                        "source_api": res_source_api,
+                                        "warnings": list(append_res.warnings or []),
+                                        "search_failed": False,
+                                    }
+
+                                    bump_tab1_table_editor_rev()
+                                    added_count = len(merged_ckpt.entries) - before_count
+                                    added_with_abs = max(
+                                        0, merged_ckpt.total_with_abstract - before_with_abs
+                                    )
+                                    if added_count > 0:
+                                        st.session_state[APPEND_FLASH_KEY] = (
+                                            "success",
+                                            t(
+                                                "tab1_append_success",
+                                                added=added_count,
+                                                added_with_abs=added_with_abs,
+                                                total=len(merged_ckpt.entries),
+                                                total_avail=max(
+                                                    merged_total_available,
+                                                    len(merged_ckpt.entries),
+                                                ),
+                                            ),
+                                        )
+                                    else:
+                                        st.session_state[APPEND_FLASH_KEY] = (
+                                            "info",
+                                            t(
+                                                "tab1_append_no_new",
+                                                total=len(merged_ckpt.entries),
+                                            ),
+                                        )
+                                    st.rerun()
 
         # Display Phase A metadata diagnostics and warnings when available
         search_meta: Dict[str, Any] = st.session_state.get("lit_search_meta") or {}
@@ -1541,6 +2152,7 @@ def render_literature_tab(
             )
 
         st.caption(t("tab1_sweep_help", chunk=int(chunk_batches)))
+        st.caption(t("tab1_sweep_resume_hint"))
         if has_api_key:
             st.caption(f":material/key: {t('tab1_sweep_live_note', model=tier1_model)}")
         else:
@@ -1558,6 +2170,7 @@ def render_literature_tab(
                 batch_size=int(batch_size),
                 max_llm_requests=int(max_llm_reqs_input) if int(max_llm_reqs_input) > 0 else None,
                 require_abstract=bool(st.session_state.get("t1_require_abstract", False)),
+                sort=sort_choice,
             )
 
         pending_papers = get_pending_papers(export_ckpt) if export_ckpt is not None else []
@@ -1622,10 +2235,23 @@ def render_literature_tab(
                             loaded_ckpt = load_checkpoint_json(uploaded_ckpt.getvalue())
                             _clear_tab1_card_toggle_keys()
                             st.session_state.pop("t1_cards_pagination", None)
+                            st.session_state.pop(APPEND_FLASH_KEY, None)
+                            st.session_state.pop(SEARCH_FLASH_KEY, None)
                             bump_tab1_table_editor_rev()
                             st.session_state["lit_checkpoint"] = loaded_ckpt
                             st.session_state["lit_entries"] = list(loaded_ckpt.entries)
-                            st.session_state["lit_search_meta"] = {}
+                            st.session_state["lit_search_meta"] = (
+                                {
+                                    "total_available": loaded_ckpt.total_available,
+                                    "source_api": loaded_ckpt.source_api,
+                                    "search_failed": False,
+                                }
+                                if (
+                                    loaded_ckpt.total_available > 0
+                                    or loaded_ckpt.source_api != "openalex"
+                                )
+                                else {}
+                            )
                             restored_sl = {
                                 e.paper.paper_id
                                 for e in loaded_ckpt.entries
@@ -1634,6 +2260,11 @@ def render_literature_tab(
                             st.session_state["lit_shortlist_ids"] = restored_sl
                             st.session_state["lit_sweep_active"] = False
                             st.session_state["lit_stop_requested"] = False
+                            restored_sort = (
+                                loaded_ckpt.query.sort
+                                if loaded_ckpt.query.sort in ("relevance", "date", "citations")
+                                else "relevance"
+                            )
                             sync_fields: Dict[str, Any] = {
                                 "t1_keywords": loaded_ckpt.query.keywords,
                                 "t1_journals": ", ".join(loaded_ckpt.query.journal_filter),
@@ -1641,6 +2272,7 @@ def render_literature_tab(
                                     loaded_ckpt.query.year_from is None
                                     and loaded_ckpt.query.year_to is None
                                 ),
+                                "t1_sort": restored_sort,
                                 "t1_batch_size": (
                                     loaded_ckpt.query.batch_size
                                     if loaded_ckpt.query.batch_size in ALLOWED_BATCH_SIZES

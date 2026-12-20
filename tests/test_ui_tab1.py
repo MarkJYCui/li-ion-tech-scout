@@ -34,7 +34,9 @@ from scouting.extractor import (
 from scouting.search import TOP_BATTERY_JOURNALS, SearchResult
 from ui import tab_literature
 from ui.tab_literature import (
+    APPEND_FLASH_KEY,
     GOOGLE_AI_STUDIO_KEY_URL,
+    SEARCH_FLASH_KEY,
     SHORTLIST_TOAST_ICON,
     SHORTLIST_TOP5_DONE_ICON,
     _make_checkpoint_download_callable,
@@ -46,13 +48,17 @@ from ui.tab_literature import (
     classify_paper_abstract,
     collect_fallback_reasons,
     compute_radar_metrics,
+    evaluate_append_state,
     filter_and_sort_entries,
     format_abstract_quality_summary_warning,
+    format_append_mismatch_fields,
     format_extraction_method_label,
     format_missing_abstract_card_warning,
     format_partial_abstract_expander_warning,
     format_shortlist_toast_message,
+    get_append_query_mismatches,
     is_rsc_journal,
+    queries_match_for_append,
     resolve_paper_link_url,
     summarize_abstract_quality,
     sync_shortlist_flags,
@@ -2912,4 +2918,885 @@ class TestOpenAlexSessionKeyAndOutageBanner:
             assert all(get_text("tab1_search_empty", "en") not in b for b in warn_bodies)
             # Global Lab Radar charts still render cleanly for the backup paper
             assert len(at.echarts_chart) == 4
+
+
+# =============================================================================
+# 9. Task 2: Tab 1 Load More & Append + Step 2 Screening Continuation Tests
+# =============================================================================
+
+
+class TestTab1LoadMoreAndAppend:
+    @staticmethod
+    def _make_paper(
+        paper_id: str,
+        title: str,
+        *,
+        pi: str,
+        institution: str,
+        country: str,
+        year: int = 2025,
+        venue: str = "Sample Battery Journal",
+        doi: str | None = None,
+        abstract: str | None = None,
+        citations: int = 15,
+    ) -> PaperRecord:
+        return PaperRecord(
+            paper_id=paper_id,
+            title=title,
+            authors=[f"Author {paper_id}", pi],
+            last_author_pi=pi,
+            institutions=[institution],
+            countries=[country],
+            year=year,
+            venue=venue,
+            doi=doi or f"10.9999/sample.{paper_id.lower()}",
+            abstract=(
+                abstract
+                if abstract is not None
+                else (
+                    f"Experimental study {paper_id} investigating a practical quasi-solid polymer "
+                    "electrolyte in high-loading lithium metal pouch cells with stable cycling "
+                    "and low polarization across wide temperatures."
+                )
+            ),
+            citation_count=citations,
+        )
+
+    def test_queries_match_for_append_and_build_checkpoint_sort(self) -> None:
+        active = SearchQueryConfig(
+            keywords="gel polymer electrolyte",
+            journal_filter=["Nature Energy", "Joule"],
+            year_from=2021,
+            year_to=2025,
+            max_papers=50,
+            sort="citations",
+            require_abstract=True,
+        )
+
+        # Exact match + case/whitespace/order normalization stays compatible
+        assert queries_match_for_append(
+            active,
+            keywords="  GEL   Polymer Electrolyte  ",
+            journal_filter="joule,  nature  energy",
+            year_from=2021,
+            year_to=2025,
+            all_years=False,
+            sort="CITATIONS",
+            require_abstract=True,
+        )
+        assert (
+            get_append_query_mismatches(
+                active,
+                keywords="  GEL   Polymer Electrolyte  ",
+                journal_filter=["joule", "NATURE ENERGY"],
+                year_from=2021,
+                year_to=2025,
+                all_years=False,
+                sort="citations",
+                require_abstract=True,
+            )
+            == []
+        )
+
+        # Changing batch size (max_papers) or backfill toggle stays compatible
+        active_larger_batch = active.model_copy(update={"max_papers": 500})
+        assert queries_match_for_append(
+            active_larger_batch,
+            keywords="gel polymer electrolyte",
+            journal_filter="Nature Energy, Joule",
+            year_from=2021,
+            year_to=2025,
+            all_years=False,
+            sort="citations",
+            require_abstract=True,
+        )
+
+        # None active_query never matches
+        assert not queries_match_for_append(
+            None,
+            keywords="gel polymer electrolyte",
+        )
+
+        # Each changed filter individually triggers a mismatch with the exact field key
+        assert get_append_query_mismatches(
+            active,
+            keywords="sulfide electrolyte",
+            journal_filter="Nature Energy, Joule",
+            year_from=2021,
+            year_to=2025,
+            all_years=False,
+            sort="citations",
+            require_abstract=True,
+        ) == ["keywords"]
+        assert not queries_match_for_append(
+            active,
+            keywords="sulfide electrolyte",
+            journal_filter="Nature Energy, Joule",
+            year_from=2021,
+            year_to=2025,
+            all_years=False,
+            sort="citations",
+            require_abstract=True,
+        )
+
+        assert get_append_query_mismatches(
+            active,
+            keywords="gel polymer electrolyte",
+            journal_filter="Nature Energy",
+            year_from=2021,
+            year_to=2025,
+            all_years=False,
+            sort="citations",
+            require_abstract=True,
+        ) == ["journal_filter"]
+
+        assert get_append_query_mismatches(
+            active,
+            keywords="gel polymer electrolyte",
+            journal_filter="Nature Energy, Joule",
+            year_from=2020,
+            year_to=2025,
+            all_years=False,
+            sort="citations",
+            require_abstract=True,
+        ) == ["year_range"]
+
+        assert get_append_query_mismatches(
+            active,
+            keywords="gel polymer electrolyte",
+            journal_filter="Nature Energy, Joule",
+            year_from=2021,
+            year_to=2025,
+            all_years=True,
+            sort="citations",
+            require_abstract=True,
+        ) == ["year_range"]
+
+        assert get_append_query_mismatches(
+            active,
+            keywords="gel polymer electrolyte",
+            journal_filter="Nature Energy, Joule",
+            year_from=2021,
+            year_to=2025,
+            all_years=False,
+            sort="date",
+            require_abstract=True,
+        ) == ["sort"]
+
+        assert get_append_query_mismatches(
+            active,
+            keywords="gel polymer electrolyte",
+            journal_filter="Nature Energy, Joule",
+            year_from=2021,
+            year_to=2025,
+            all_years=False,
+            sort="citations",
+            require_abstract=False,
+        ) == ["require_abstract"]
+
+        # Respects all_years when active_query has open year bounds (None, None)
+        open_years_query = SearchQueryConfig(
+            keywords="solid state battery",
+            year_from=None,
+            year_to=None,
+            sort="relevance",
+        )
+        assert queries_match_for_append(
+            open_years_query,
+            keywords="solid state battery",
+            year_from=2020,
+            year_to=2026,
+            all_years=True,
+            sort="relevance",
+            require_abstract=False,
+        )
+        assert get_append_query_mismatches(
+            open_years_query,
+            keywords="solid state battery",
+            year_from=2020,
+            year_to=2026,
+            all_years=False,
+            sort="relevance",
+            require_abstract=False,
+        ) == ["year_range"]
+
+        # Localized mismatch field formatting across all three languages
+        for lang_code in SUPPORTED_LANGUAGES:
+            formatted = format_append_mismatch_fields(["keywords", "sort"], lang=lang_code)
+            assert get_text("tab1_keywords_label", lang_code) in formatted
+            assert get_text("tab1_sort_label", lang_code) in formatted
+
+        # build_checkpoint_from_entries accepts and preserves `sort`
+        sample_entry = LiteratureScoutEntry(
+            paper=self._make_paper(
+                "W_SORT_1",
+                "Sample Sort Preservation Study",
+                pi="Sample PI",
+                institution="Example University",
+                country="US",
+            )
+        )
+        ckpt_default = build_checkpoint_from_entries([sample_entry], keywords="sample topic")
+        assert ckpt_default.query.sort == "relevance"
+        ckpt_date = build_checkpoint_from_entries(
+            [sample_entry],
+            keywords="sample topic",
+            sort="date",
+        )
+        assert ckpt_date.query.sort == "date"
+
+    def test_end_to_end_fetch_screen_shortlist_append_and_resume_screening(self) -> None:
+        p1 = self._make_paper(
+            "W_APP_1",
+            "Sample Gel Polymer Electrolyte Paper Alpha",
+            pi="Sample PI Alpha",
+            institution="Example Institute Alpha",
+            country="US",
+            year=2024,
+            citations=60,
+        )
+        p2 = self._make_paper(
+            "W_APP_2",
+            "Sample Fluorinated Gel Electrolyte Paper Beta",
+            pi="Sample PI Beta",
+            institution="Example Institute Beta",
+            country="CN",
+            year=2025,
+            citations=40,
+        )
+        p3 = self._make_paper(
+            "W_APP_3",
+            "Sample Crosslinked Polymer Electrolyte Paper Gamma",
+            pi="Sample PI Gamma",
+            institution="Example Institute Gamma",
+            country="JP",
+            year=2025,
+            citations=25,
+        )
+        p4 = self._make_paper(
+            "W_APP_4",
+            "Sample Low-Temperature Polymer Electrolyte Paper Delta",
+            pi="Sample PI Delta",
+            institution="Example Institute Delta",
+            country="DE",
+            year=2026,
+            citations=12,
+        )
+
+        search_calls: list[dict[str, object]] = []
+
+        def fake_search_papers(
+            _self: object,
+            query: SearchQueryConfig,
+            **kwargs: object,
+        ) -> SearchResult:
+            search_calls.append({"query": query, "kwargs": dict(kwargs)})
+            if len(search_calls) == 1:
+                return SearchResult(
+                    papers=[p1, p2],
+                    next_cursor=None,
+                    next_page=2,
+                    pagination_per_page=50,
+                    pagination_mode="page",
+                    has_more_results=True,
+                    pagination_exhausted_reason=None,
+                    total_available=120,
+                    backfilled_s2_count=1,
+                    backfilled_epmc_count=1,
+                    source_api="openalex",
+                )
+            # Second call (Load More & Append): include a duplicate of p1 + two new papers
+            return SearchResult(
+                papers=[p1.model_copy(deep=True), p3, p4],
+                next_cursor=None,
+                next_page=3,
+                pagination_per_page=200,
+                pagination_mode="page",
+                has_more_results=True,
+                pagination_exhausted_reason=None,
+                total_available=120,
+                backfilled_s2_count=2,
+                backfilled_epmc_count=1,
+                source_api="openalex",
+            )
+
+        score_map = {
+            "W_APP_1": 9.4,
+            "W_APP_2": 8.1,
+            "W_APP_3": 8.8,
+            "W_APP_4": 7.6,
+        }
+        screened_batches: list[list[str]] = []
+
+        def fake_invoke_gemini(
+            _self: Tier1AbstractExtractor,
+            batch: list[PaperRecord],
+            _prompt: str,
+        ) -> str:
+            screened_batches.append([p.paper_id for p in batch])
+            items = [
+                {
+                    "paper_index": idx,
+                    "paper_id": p.paper_id,
+                    "electrolyte_or_tech_class": "QSE / Gel-Polymer",
+                    "relevance_score": score_map[p.paper_id],
+                    "headline_claim": f"Scored claim for {p.paper_id}.",
+                }
+                for idx, p in enumerate(batch)
+            ]
+            return json.dumps({"items": items})
+
+        with (
+            patch("scouting.search.FrontierSearchClient.search_papers", fake_search_papers),
+            patch(
+                "scouting.extractor.Tier1AbstractExtractor._invoke_gemini_once",
+                fake_invoke_gemini,
+            ),
+            patch("scouting.extractor.RequestPacer.wait", return_value=0.0),
+        ):
+            at = AppTest.from_file(APP_PATH, default_timeout=25).run()
+            assert not at.exception
+
+            # Switch to Custom mode and configure a 50-paper search sorted by citations
+            at.sidebar.selectbox(key="sidebar_workspace_mode_en").select("custom").run()
+            assert not at.exception
+            assert "t1_append_bar" not in [c.proto.id for c in at.main.get("block")]
+            assert at.button(key="t1_fetch_btn").proto.type == "primary"
+            assert at.button(key="t1_fetch_btn").proto.help == get_text(
+                "tab1_btn_search_help", "en"
+            )
+            cap_text = "\n".join(c.value for c in at.main.caption)
+            assert get_text("tab1_search_workflow_hint", "en") in cap_text
+            assert get_text("tab1_sweep_resume_hint", "en") in cap_text
+
+            at.text_input(key="t1_keywords").set_value("gel polymer electrolyte").run()
+            at.selectbox(key="t1_sort_en").select("citations").run()
+            at.selectbox(key="t1_sweep_preset_en").select("50").run()
+            at.button(key="t1_fetch_btn").click().run()
+            assert not at.exception
+
+            assert len(search_calls) == 1
+            assert search_calls[0]["query"].sort == "citations"
+            assert search_calls[0]["query"].max_papers == 50
+            assert len(at.session_state["lit_entries"]) == 2
+            assert at.session_state["lit_checkpoint"].next_page == 2
+            assert at.session_state["lit_checkpoint"].pagination_per_page == 50
+            assert at.session_state["lit_checkpoint"].has_more_results is True
+
+            # Append-ready search switches Fetch button to secondary and shows Append bar
+            assert at.button(key="t1_fetch_btn").proto.type == "secondary"
+            append_btn = at.button(key="t1_append_btn")
+            assert append_btn.disabled is False
+            assert append_btn.label == "Load More & Append (+50)"
+            assert append_btn.proto.icon == ":material/playlist_add:"
+            assert append_btn.proto.type == "primary"
+            bar_md = "\n".join(m.value for m in at.container(key="t1_append_bar").markdown)
+            assert "2" in bar_md and "120" in bar_md
+
+            # Step 2: Screen initial batch with mocked Gemini key entered via sidebar
+            at.sidebar.text_input(key="sidebar_gemini_key_input").set_value(
+                "test-fake-key-for-unit-test"
+            ).run()
+            at.button(key="t1_start_sweep_btn").click().run()
+            assert not at.exception
+            assert screened_batches == [["W_APP_1", "W_APP_2"]]
+            assert at.session_state["lit_checkpoint"].status == SweepStatus.COMPLETED
+            assert at.button(key="t1_start_sweep_btn").disabled is True
+
+            # Shortlist W_APP_1
+            at.toggle(key="t1_sl_W_APP_1").set_value(True).run()
+            assert not at.exception
+            assert at.session_state["lit_shortlist_ids"] == {"W_APP_1"}
+
+            # Change Max Papers to Fetch (50 -> 200) and toggle Backfill OFF -> stays append-compatible
+            at.selectbox(key="t1_sweep_preset_en").select("200").run()
+            at.checkbox(key="t1_backfill_abstracts").set_value(False).run()
+            assert not at.exception
+            append_btn_200 = at.button(key="t1_append_btn")
+            assert append_btn_200.disabled is False
+            assert append_btn_200.label == "Load More & Append (+200)"
+
+            # Click Load More & Append (+200)
+            rev_before_append = at.session_state["t1_table_editor_rev"]
+            at.button(key="t1_append_btn").click().run()
+            assert not at.exception
+
+            assert len(search_calls) == 2
+            call2_query = search_calls[1]["query"]
+            call2_kwargs = search_calls[1]["kwargs"]
+            assert call2_query.max_papers == 200
+            assert call2_query.sort == "citations"
+            assert call2_kwargs["start_page"] == 2
+            assert call2_kwargs["pagination_per_page"] == 50
+            assert "cursor" not in call2_kwargs
+            assert call2_kwargs["allow_s2_search_fallback"] is False
+            assert call2_kwargs["allow_epmc_search_fallback"] is False
+            assert set(call2_kwargs["exclude_paper_ids"]) == {"W_APP_1", "W_APP_2"}
+            assert set(call2_kwargs["exclude_dois"]) == {p1.doi, p2.doi}
+            assert set(call2_kwargs["exclude_titles"]) == {p1.title, p2.title}
+
+            # Verify deduplication, preserved scores & shortlist, updated Radar & sidebar, re-enabled Step 2
+            entries_after = at.session_state["lit_entries"]
+            assert [e.paper.paper_id for e in entries_after] == [
+                "W_APP_1",
+                "W_APP_2",
+                "W_APP_3",
+                "W_APP_4",
+            ]
+            by_id = {e.paper.paper_id: e for e in entries_after}
+            assert by_id["W_APP_1"].extraction is not None
+            assert by_id["W_APP_1"].extraction.relevance_score == 9.4
+            assert by_id["W_APP_2"].extraction is not None
+            assert by_id["W_APP_2"].extraction.relevance_score == 8.1
+            assert by_id["W_APP_3"].extraction is None
+            assert by_id["W_APP_4"].extraction is None
+            assert at.session_state["lit_shortlist_ids"] == {"W_APP_1"}
+            assert by_id["W_APP_1"].shortlisted is True
+            assert at.session_state["t1_table_editor_rev"] > rev_before_append
+
+            # Backfill counts accumulated across initial fetch (1+1) + append (2+1)
+            meta_after = at.session_state["lit_search_meta"]
+            assert meta_after["backfilled_s2_count"] == 3
+            assert meta_after["backfilled_epmc_count"] == 2
+            assert any("Appended 2 new unique paper(s)" in s.value for s in at.main.success)
+
+            # Global Lab Radar & sidebar metrics refreshed immediately to 4 papers / 4 institutions
+            assert at.sidebar.metric[0].value == "4"
+            assert at.sidebar.metric[1].value == "1"
+            inst_chart = at.echarts_chart[0]
+            inst_df = inst_chart.datasets[inst_chart.spec["dataset"]["source"]["name"]]
+            assert set(inst_df["institution"].tolist()) == {
+                "Example Institute Alpha",
+                "Example Institute Beta",
+                "Example Institute Gamma",
+                "Example Institute Delta",
+            }
+
+            # Step 2 Start / Resume re-enabled immediately for the 2 newly appended abstracts
+            assert at.session_state["lit_checkpoint"].status == SweepStatus.PAUSED
+            assert at.button(key="t1_start_sweep_btn").disabled is False
+
+            # Click Step 2 Start / Resume -> screens ONLY W_APP_3 and W_APP_4
+            at.button(key="t1_start_sweep_btn").click().run()
+            assert not at.exception
+            assert screened_batches == [
+                ["W_APP_1", "W_APP_2"],
+                ["W_APP_3", "W_APP_4"],
+            ]
+            final_by_id = {e.paper.paper_id: e for e in at.session_state["lit_entries"]}
+            assert final_by_id["W_APP_1"].extraction.relevance_score == 9.4
+            assert final_by_id["W_APP_2"].extraction.relevance_score == 8.1
+            assert final_by_id["W_APP_3"].extraction.relevance_score == 8.8
+            assert final_by_id["W_APP_4"].extraction.relevance_score == 7.6
+            assert at.session_state["lit_shortlist_ids"] == {"W_APP_1"}
+            assert at.session_state["lit_checkpoint"].status == SweepStatus.COMPLETED
+            assert at.button(key="t1_start_sweep_btn").disabled is True
+
+    def test_append_bar_mismatch_exhausted_cap_fallback_legacy_and_mid_append_failure(
+        self,
+    ) -> None:
+        p1 = self._make_paper(
+            "W_EDGE_1",
+            "Sample Edge State Paper One",
+            pi="Sample PI One",
+            institution="Example Lab One",
+            country="US",
+        )
+        p2 = self._make_paper(
+            "W_EDGE_2",
+            "Sample Edge State Paper Two",
+            pi="Sample PI Two",
+            institution="Example Lab Two",
+            country="GB",
+        )
+
+        # 1. Query mismatch disabling + warning, mid-append failure preservation, and exhausted state
+        initial_res = SearchResult(
+            papers=[p1],
+            next_cursor=None,
+            next_page=2,
+            pagination_per_page=50,
+            pagination_mode="page",
+            has_more_results=True,
+            total_available=2,
+            source_api="openalex",
+        )
+        failed_append_res = SearchResult(
+            papers=[],
+            next_cursor=None,
+            next_page=2,
+            pagination_per_page=50,
+            pagination_mode="page",
+            has_more_results=True,
+            total_available=2,
+            source_api="openalex",
+            search_failed=True,
+            warnings=["OpenAlex search is temporarily unavailable (HTTP 503)."],
+        )
+        exhausted_append_res = SearchResult(
+            papers=[p2],
+            next_cursor=None,
+            next_page=None,
+            pagination_per_page=50,
+            pagination_mode="page",
+            has_more_results=False,
+            pagination_exhausted_reason="exhausted",
+            total_available=2,
+            source_api="openalex",
+        )
+
+        results_queue = iter([initial_res, failed_append_res, exhausted_append_res])
+        with patch(
+            "scouting.search.FrontierSearchClient.search_papers",
+            side_effect=lambda *a, **kw: next(results_queue),
+        ):
+            at = AppTest.from_file(APP_PATH, default_timeout=25).run()
+            at.sidebar.selectbox(key="sidebar_workspace_mode_en").select("custom").run()
+            at.text_input(key="t1_keywords").set_value("solid electrolyte").run()
+            at.selectbox(key="t1_sweep_preset_en").select("50").run()
+            at.button(key="t1_fetch_btn").click().run()
+            assert not at.exception
+            assert at.button(key="t1_append_btn").disabled is False
+            assert at.button(key="t1_fetch_btn").proto.type == "secondary"
+
+            # Shortlist p1 and attach a prior extraction so we can verify preservation on failure
+            at.toggle(key="t1_sl_W_EDGE_1").set_value(True).run()
+            existing_ext = Tier1AbstractExtraction(
+                paper_id="W_EDGE_1",
+                electrolyte_or_tech_class="Sulfide SSE",
+                relevance_score=9.1,
+                extraction_method="gemini",
+            )
+            at.session_state["lit_checkpoint"].entries[0].extraction = existing_ext
+            at.session_state["lit_checkpoint"].processed_paper_ids = ["W_EDGE_1"]
+            at.session_state["lit_entries"][0].extraction = existing_ext
+            at.run()
+            assert not at.exception
+
+            # Change keywords and sort -> Append disabled, Fetch returns to primary, mismatch lists both
+            at.text_input(key="t1_keywords").set_value("different topic").run()
+            at.selectbox(key="t1_sort_en").select("date").run()
+            assert not at.exception
+            assert at.button(key="t1_append_btn").disabled is True
+            assert at.button(key="t1_fetch_btn").proto.type == "primary"
+            mismatch_warns = "\n".join(
+                w.value for w in at.container(key="t1_append_bar").warning
+            )
+            assert get_text("tab1_keywords_label", "en") in mismatch_warns
+            assert get_text("tab1_sort_label", "en") in mismatch_warns
+
+            # Revert inputs -> Append re-enables cleanly
+            at.text_input(key="t1_keywords").set_value("solid electrolyte").run()
+            at.selectbox(key="t1_sort_en").select("relevance").run()
+            assert not at.exception
+            assert at.button(key="t1_append_btn").disabled is False
+
+            # Mid-append failure (search_failed=True) preserves existing state & surfaces warning
+            at.button(key="t1_append_btn").click().run()
+            assert not at.exception
+            assert [e.paper.paper_id for e in at.session_state["lit_entries"]] == ["W_EDGE_1"]
+            assert at.session_state["lit_shortlist_ids"] == {"W_EDGE_1"}
+            assert at.session_state["lit_entries"][0].extraction.relevance_score == 9.1
+            assert at.session_state["lit_checkpoint"].next_page == 2
+            assert at.session_state["lit_checkpoint"].pagination_per_page == 50
+            assert at.session_state["lit_checkpoint"].has_more_results is True
+            bar_warns = at.container(key="t1_append_bar").warning
+            assert any(
+                w.proto.title == get_text("tab1_append_failed_title", "en")
+                and "HTTP 503" in w.value
+                for w in bar_warns
+            )
+
+            # Retry append succeeds and exhausts all results
+            at.button(key="t1_append_btn").click().run()
+            assert not at.exception
+            assert [e.paper.paper_id for e in at.session_state["lit_entries"]] == [
+                "W_EDGE_1",
+                "W_EDGE_2",
+            ]
+            assert at.button(key="t1_append_btn").disabled is True
+            assert at.button(key="t1_fetch_btn").proto.type == "primary"
+            bar_infos = "\n".join(i.value for i in at.container(key="t1_append_bar").info)
+            assert get_text("tab1_append_exhausted_notice", "en") in bar_infos
+
+        # 2. Keyless 10,000 cap state suggests free OpenAlex API key in sidebar
+        cap_res = SearchResult(
+            papers=[p1],
+            next_cursor=None,
+            next_page=None,
+            pagination_per_page=200,
+            pagination_mode="page",
+            has_more_results=False,
+            pagination_exhausted_reason="keyless_cap_10000",
+            total_available=25000,
+            source_api="openalex",
+        )
+        with patch("scouting.search.FrontierSearchClient.search_papers", return_value=cap_res):
+            at_cap = AppTest.from_file(APP_PATH, default_timeout=20).run()
+            at_cap.sidebar.selectbox(key="sidebar_workspace_mode_en").select("custom").run()
+            at_cap.text_input(key="t1_keywords").set_value("lithium battery").run()
+            at_cap.button(key="t1_fetch_btn").click().run()
+            assert not at_cap.exception
+            assert at_cap.button(key="t1_append_btn").disabled is True
+            cap_warns = "\n".join(
+                w.value for w in at_cap.container(key="t1_append_bar").warning
+            )
+            assert "10,000" in cap_warns
+            assert "OpenAlex API key" in cap_warns
+
+        # 3. Fallback engine 100-result limit message (Semantic Scholar & Europe PMC)
+        for src_api, src_name in (
+            ("semantic_scholar", "Semantic Scholar"),
+            ("europe_pmc", "Europe PMC"),
+        ):
+            fb_res = SearchResult(
+                papers=[p1],
+                next_cursor=None,
+                next_page=None,
+                pagination_mode=None,
+                has_more_results=False,
+                pagination_exhausted_reason="fallback_limit",
+                total_available=500,
+                source_api=src_api,
+            )
+            with patch("scouting.search.FrontierSearchClient.search_papers", return_value=fb_res):
+                at_fb = AppTest.from_file(APP_PATH, default_timeout=20).run()
+                at_fb.sidebar.selectbox(key="sidebar_workspace_mode_en").select("custom").run()
+                at_fb.text_input(key="t1_keywords").set_value("solid electrolyte").run()
+                at_fb.button(key="t1_fetch_btn").click().run()
+                assert not at_fb.exception
+                assert at_fb.button(key="t1_append_btn").disabled is True
+                fb_infos = "\n".join(
+                    i.value for i in at_fb.container(key="t1_append_bar").info
+                )
+                assert src_name in fb_infos
+                assert "100" in fb_infos
+
+        # 4. Legacy JSON checkpoint lacking pagination state
+        legacy_payload = {
+            "checkpoint_version": "1.0",
+            "query": {
+                "keywords": "legacy electrolyte query",
+                "journal_filter": [],
+                "year_from": 2020,
+                "year_to": 2025,
+                "max_papers": 50,
+                "batch_size": 10,
+                "require_abstract": False,
+            },
+            "status": "paused",
+            "next_cursor": None,
+            "total_fetched": 1,
+            "total_with_abstract": 1,
+            "processed_paper_ids": [],
+            "llm_requests_used": 0,
+            "entries": [
+                {
+                    "paper": p1.model_dump(mode="json"),
+                    "extraction": None,
+                    "shortlisted": False,
+                }
+            ],
+        }
+        at_leg = AppTest.from_file(APP_PATH, default_timeout=20).run()
+        at_leg.file_uploader(key="t1_ckpt_uploader").upload(
+            "legacy_ckpt.json",
+            json.dumps(legacy_payload).encode("utf-8"),
+        ).run()
+        at_leg.button(key="t1_ckpt_apply_btn").click().run()
+        assert not at_leg.exception
+        assert at_leg.button(key="t1_append_btn").disabled is True
+        leg_infos = "\n".join(i.value for i in at_leg.container(key="t1_append_bar").info)
+        assert get_text("tab1_append_legacy_notice", "en") in leg_infos
+
+    def test_checkpoint_upload_restores_pagination_and_sort_for_cursor_append(self) -> None:
+        p1 = self._make_paper(
+            "W_CUR_1",
+            "Sample Cursor Resume Paper One",
+            pi="Sample PI Cursor1",
+            institution="Example University Cursor1",
+            country="US",
+        )
+        p2 = self._make_paper(
+            "W_CUR_2",
+            "Sample Cursor Resume Paper Two",
+            pi="Sample PI Cursor2",
+            institution="Example University Cursor2",
+            country="KR",
+        )
+
+        saved_ckpt = init_sweep_checkpoint(
+            SearchQueryConfig(
+                keywords="argyrodite solid electrolyte",
+                journal_filter=["Joule"],
+                year_from=2022,
+                year_to=2026,
+                sort="date",
+                require_abstract=True,
+            ),
+            [p1],
+            next_cursor="cursor_token_page2",
+            pagination_mode="cursor",
+            has_more_results=True,
+            source_api="openalex",
+            total_available=350,
+        )
+        saved_ckpt.entries[0].shortlisted = True
+        saved_ckpt.entries[0].paper.shortlisted = True
+        saved_ckpt.entries[0].extraction = Tier1AbstractExtraction(
+            paper_id="W_CUR_1",
+            electrolyte_or_tech_class="Sulfide SSE",
+            relevance_score=9.3,
+            extraction_method="gemini",
+        )
+        saved_ckpt.processed_paper_ids = ["W_CUR_1"]
+        saved_ckpt.status = SweepStatus.COMPLETED
+        ckpt_bytes = save_checkpoint_json(saved_ckpt).encode("utf-8")
+
+        captured_append: list[dict[str, object]] = []
+
+        def fake_cursor_append(
+            _self: object,
+            query: SearchQueryConfig,
+            **kwargs: object,
+        ) -> SearchResult:
+            captured_append.append({"query": query, "kwargs": dict(kwargs)})
+            return SearchResult(
+                papers=[p2],
+                next_cursor=None,
+                pagination_mode="cursor",
+                has_more_results=False,
+                pagination_exhausted_reason="exhausted",
+                total_available=350,
+                source_api="openalex",
+            )
+
+        with patch("scouting.search.FrontierSearchClient.search_papers", fake_cursor_append):
+            at = AppTest.from_file(APP_PATH, default_timeout=25).run()
+            at.file_uploader(key="t1_ckpt_uploader").upload("cursor_ckpt.json", ckpt_bytes).run()
+            at.button(key="t1_ckpt_apply_btn").click().run()
+            assert not at.exception
+
+            assert at.session_state["t1_sort"] == "date"
+            assert at.selectbox(key="t1_sort_en").value == "date"
+            assert at.session_state["lit_search_meta"]["total_available"] == 350
+            assert at.button(key="t1_append_btn").disabled is False
+            assert at.button(key="t1_fetch_btn").proto.type == "secondary"
+
+            # Append directly from restored cursor checkpoint
+            at.button(key="t1_append_btn").click().run()
+            assert not at.exception
+            assert len(captured_append) == 1
+            assert captured_append[0]["kwargs"]["cursor"] == "cursor_token_page2"
+            assert "start_page" not in captured_append[0]["kwargs"]
+            assert captured_append[0]["kwargs"]["sort"] == "date"
+            assert captured_append[0]["kwargs"]["allow_s2_search_fallback"] is False
+            assert captured_append[0]["kwargs"]["allow_epmc_search_fallback"] is False
+            assert [e.paper.paper_id for e in at.session_state["lit_entries"]] == [
+                "W_CUR_1",
+                "W_CUR_2",
+            ]
+            assert at.session_state["lit_shortlist_ids"] == {"W_CUR_1"}
+            assert at.session_state["lit_entries"][0].extraction.relevance_score == 9.3
+            assert at.button(key="t1_append_btn").disabled is True
+            assert at.button(key="t1_start_sweep_btn").disabled is False
+
+    def test_trilingual_append_keys_localization_and_workspace_reset_hygiene(self) -> None:
+        # 100% trilingual key and placeholder parity across en, zh, zh-HK
+        assert missing_keys() == {}
+        assert (
+            set(TRANSLATIONS["en"].keys())
+            == set(TRANSLATIONS["zh"].keys())
+            == set(TRANSLATIONS["zh-HK"].keys())
+        )
+        new_append_keys = (
+            "tab1_search_workflow_hint",
+            "tab1_sweep_resume_hint",
+            "tab1_btn_search_help",
+            "tab1_btn_append",
+            "tab1_btn_append_help",
+            "tab1_append_spinner",
+            "tab1_append_status_with_total",
+            "tab1_append_status_loaded_only",
+            "tab1_append_field_sep",
+            "tab1_append_field_journals",
+            "tab1_append_field_years",
+            "tab1_append_mismatch_warn",
+            "tab1_append_exhausted_notice",
+            "tab1_append_keyless_cap_warn",
+            "tab1_append_fallback_limit_notice",
+            "tab1_append_legacy_notice",
+            "tab1_append_success",
+            "tab1_append_no_new",
+            "tab1_append_failed_title",
+            "tab1_append_failed_body",
+            "tab1_append_error",
+            "tab1_append_invalid_state_warn",
+        )
+        for key in new_append_keys:
+            for lang_code in SUPPORTED_LANGUAGES:
+                val = TRANSLATIONS[lang_code][key]
+                assert isinstance(val, str) and val.strip()
+                for forbidden in ("tier 1", "tier 2", "phase a", "phase b", "auto-sweep"):
+                    assert forbidden not in val.lower(), f"{lang_code}.{key}"
+
+        # Live trilingual switch renders localized Append bar & resets flash + t1_sort cleanly
+        p1 = self._make_paper(
+            "W_I18N_1",
+            "Sample Multilingual Append Study",
+            pi="Sample PI",
+            institution="Example University",
+            country="US",
+        )
+        mock_res = SearchResult(
+            papers=[p1],
+            next_page=2,
+            pagination_per_page=50,
+            pagination_mode="page",
+            has_more_results=True,
+            total_available=80,
+            source_api="openalex",
+        )
+        with patch("scouting.search.FrontierSearchClient.search_papers", return_value=mock_res):
+            at = AppTest.from_file(APP_PATH, default_timeout=25).run()
+            at.sidebar.selectbox(key="sidebar_workspace_mode_en").select("custom").run()
+            at.text_input(key="t1_keywords").set_value("gel polymer").run()
+            at.selectbox(key="t1_sort_en").select("citations").run()
+            at.selectbox(key="t1_sweep_preset_en").select("50").run()
+            at.button(key="t1_fetch_btn").click().run()
+            assert not at.exception
+
+            for lang_code in ("en", "zh", "zh-HK"):
+                if at.session_state["lang"] != lang_code:
+                    at.sidebar.segmented_control(key="sidebar_lang_toggle").set_value(
+                        lang_code
+                    ).run()
+                    assert not at.exception
+                assert at.button(key="t1_append_btn").label == get_text(
+                    "tab1_btn_append", lang_code, count=50
+                )
+                assert at.button(key="t1_fetch_btn").proto.help == get_text(
+                    "tab1_btn_search_help", lang_code
+                )
+
+            # Seed stale append/search flash keys + non-default t1_sort, then reset custom workspace
+            at.sidebar.segmented_control(key="sidebar_lang_toggle").set_value("en").run()
+            at.session_state[APPEND_FLASH_KEY] = ("success", "stale append flash")
+            at.session_state[SEARCH_FLASH_KEY] = ("success", "stale search flash")
+            at.sidebar.button(key="sidebar_reset_custom_btn").click().run()
+            assert not at.exception
+            assert APPEND_FLASH_KEY not in at.session_state
+            assert SEARCH_FLASH_KEY not in at.session_state
+            assert at.session_state["t1_sort"] == "relevance"
+            assert at.selectbox(key="t1_sort_en").value == "relevance"
+
+            # Set non-default t1_sort + flash, then switch to Demo QSE -> both reset cleanly
+            at.selectbox(key="t1_sort_en").select("date").run()
+            at.session_state[APPEND_FLASH_KEY] = ("info", "stale append flash 2")
+            at.sidebar.selectbox(key="sidebar_workspace_mode_en").select(DEMO_QSE_ID).run()
+            assert not at.exception
+            assert APPEND_FLASH_KEY not in at.session_state
+            assert at.session_state["t1_sort"] == "relevance"
+            assert at.selectbox(key="t1_sort_en").value == "relevance"
+
 

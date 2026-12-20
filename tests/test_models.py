@@ -175,13 +175,34 @@ class TestTab1Models:
         with pytest.raises(ValidationError):
             Tier1AbstractExtraction(paper_id="W1", relevance_score="high")
 
+    def test_search_query_config_sort_normalization_and_validation(self) -> None:
+        assert SearchQueryConfig(keywords="gel polymer").sort == "relevance"
+        assert SearchQueryConfig(keywords="gel polymer", sort=None).sort == "relevance"
+        assert SearchQueryConfig(keywords="gel polymer", sort="").sort == "relevance"
+        assert SearchQueryConfig(keywords="gel polymer", sort="   ").sort == "relevance"
+        assert SearchQueryConfig(keywords="gel polymer", sort="  DATE  ").sort == "date"
+        assert SearchQueryConfig(keywords="gel polymer", sort="Citations").sort == "citations"
+        assert SearchQueryConfig(keywords="gel polymer", sort="RELEVANCE").sort == "relevance"
+
+        with pytest.raises(ValidationError, match="sort"):
+            SearchQueryConfig(keywords="gel polymer", sort="author")
+        with pytest.raises(ValidationError, match="sort"):
+            SearchQueryConfig(keywords="gel polymer", sort=True)
+
     def test_sweep_checkpoint_json_roundtrip(self) -> None:
         paper = PaperRecord(paper_id="W100", title="Sulfide Argyrodite Interface")
         ext = Tier1AbstractExtraction(paper_id="W100", electrolyte_or_tech_class="Li6PS5Cl SSB", relevance_score=9.1)
         ckpt = SweepCheckpoint(
-            query=SearchQueryConfig(keywords="argyrodite solid-state"),
+            query=SearchQueryConfig(keywords="argyrodite solid-state", sort="citations"),
             status=SweepStatus.QUOTA_PAUSED,
             next_cursor="IlsxNzAwMDAwMDAwMDAwLCAnVzEwMCddIg==",
+            next_page=3,
+            pagination_per_page=50,
+            pagination_mode="page",
+            has_more_results=True,
+            pagination_exhausted_reason=None,
+            source_api="openalex",
+            total_available=1250,
             total_fetched=200,
             total_with_abstract=180,
             processed_paper_ids=["W100"],
@@ -191,8 +212,93 @@ class TestTab1Models:
         raw_json = ckpt.model_dump_json()
         restored = SweepCheckpoint.model_validate_json(raw_json)
         assert restored == ckpt
+        assert restored.query.sort == "citations"
         assert restored.status == SweepStatus.QUOTA_PAUSED
+        assert restored.next_page == 3
+        assert restored.pagination_per_page == 50
+        assert restored.pagination_mode == "page"
+        assert restored.has_more_results is True
+        assert restored.pagination_exhausted_reason is None
+        assert restored.source_api == "openalex"
+        assert restored.total_available == 1250
         assert restored.entries[0].shortlisted is True
+
+    def test_sweep_checkpoint_legacy_v1_json_compatibility_and_validation(self) -> None:
+        legacy_v1_json = """
+        {
+          "checkpoint_version": "1.0",
+          "query": {
+            "keywords": "in-situ gel polymer electrolyte",
+            "journal_filter": ["Nature Energy"],
+            "year_from": 2020,
+            "year_to": 2026,
+            "max_papers": 200,
+            "batch_size": 10,
+            "max_llm_requests": null,
+            "require_abstract": false
+          },
+          "status": "paused",
+          "next_cursor": "LEGACY_CURSOR_TOKEN",
+          "total_fetched": 1,
+          "total_with_abstract": 1,
+          "processed_paper_ids": ["W100"],
+          "llm_requests_used": 1,
+          "entries": [
+            {
+              "paper": {
+                "paper_id": "W100",
+                "title": "Legacy Checkpoint Paper",
+                "authors": ["A. Author"],
+                "abstract": "Detailed experimental study of a quasi-solid gel polymer electrolyte."
+              },
+              "extraction": {
+                "paper_id": "W100",
+                "electrolyte_or_tech_class": "QSE",
+                "relevance_score": 8.5
+              },
+              "shortlisted": true
+            }
+          ],
+          "last_error": null,
+          "fallback_reasons": [],
+          "updated_at": "2026-01-15T10:00:00+00:00"
+        }
+        """
+        restored = SweepCheckpoint.model_validate_json(legacy_v1_json)
+        assert restored.checkpoint_version == "1.0"
+        assert restored.query.sort == "relevance"
+        assert restored.next_cursor == "LEGACY_CURSOR_TOKEN"
+        assert restored.next_page is None
+        assert restored.pagination_per_page is None
+        assert restored.pagination_mode is None
+        assert restored.has_more_results is None
+        assert restored.pagination_exhausted_reason is None
+        assert restored.source_api == "openalex"
+        assert restored.total_available == 0
+        assert restored.entries[0].shortlisted is True
+
+        # Validation bounds and enum constraints on new fields
+        with pytest.raises(ValidationError):
+            SweepCheckpoint(query=SearchQueryConfig(keywords="qse"), next_page=0)
+        with pytest.raises(ValidationError):
+            SweepCheckpoint(query=SearchQueryConfig(keywords="qse"), pagination_per_page=201)
+        with pytest.raises(ValidationError):
+            SweepCheckpoint(query=SearchQueryConfig(keywords="qse"), pagination_mode="offset")
+        with pytest.raises(ValidationError):
+            SweepCheckpoint(query=SearchQueryConfig(keywords="qse"), pagination_exhausted_reason="unknown")
+        with pytest.raises(ValidationError):
+            SweepCheckpoint(query=SearchQueryConfig(keywords="qse"), total_available=-1)
+
+        # Valid exhausted reasons normalize cleanly
+        for reason in ("exhausted", "KEYLESS_CAP_10000", "fallback_limit"):
+            c = SweepCheckpoint(
+                query=SearchQueryConfig(keywords="qse"),
+                pagination_mode="PAGE",
+                pagination_exhausted_reason=reason,
+                has_more_results=False,
+            )
+            assert c.pagination_mode == "page"
+            assert c.pagination_exhausted_reason == reason.lower()
 
 
 # =============================================================================

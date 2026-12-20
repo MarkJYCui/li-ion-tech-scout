@@ -2642,4 +2642,558 @@ class TestSearchResilienceStepS1:
             assert res5.next_cursor is None
 
 
+# =============================================================================
+# 9. Incremental Load More & Continuation Pagination, Cross-Batch Dedup & Safety
+# =============================================================================
+
+
+class TestIncrementalContinuationPagination:
+    def test_search_result_new_field_defaults(self) -> None:
+        sr = SearchResult()
+        assert sr.next_page is None
+        assert sr.pagination_per_page is None
+        assert sr.pagination_mode is None
+        assert sr.has_more_results is False
+        assert sr.pagination_exhausted_reason is None
+
+    def test_deduplicator_and_search_exclude_paper_ids_dois_and_titles_across_batches(self) -> None:
+        dedup = SessionDeduplicator(
+            exclude_paper_ids=["https://openalex.org/W1001", "W1002"],
+            exclude_dois=["https://doi.org/10.1038/S41560-025-02001"],
+            exclude_titles=["Wide-Temperature Fluorinated Gel Electrolyte!"],
+        )
+        dedup.seed(exclude_paper_ids=["w1003"])
+
+        p_dup_id = PaperRecord(paper_id="W1001", title="Unique Title A", doi=None)
+        p_dup_id_case = PaperRecord(paper_id="W1003", title="Unique Title B", doi=None)
+        p_dup_doi = PaperRecord(
+            paper_id="W2001",
+            title="Different Title C",
+            doi="10.1038/s41560-025-02001",
+        )
+        p_dup_title = PaperRecord(
+            paper_id="W2002",
+            title="wide temperature fluorinated gel electrolyte",
+            doi="10.1016/j.joule.2025.99999",
+        )
+        p_fresh = PaperRecord(
+            paper_id="W2003",
+            title="Truly New Argyrodite Catholyte Study",
+            doi="10.1016/j.joule.2025.88888",
+        )
+
+        unique, skipped = dedup.filter_unique([p_dup_id, p_dup_id_case, p_dup_doi, p_dup_title, p_fresh])
+        assert [p.paper_id for p in unique] == ["W2003"]
+        assert skipped == 4
+
+        # Fresh client (simulating a new Streamlit Load More click) deduplicates via exclude_* kwargs
+        mock_session = MagicMock(spec=requests.Session)
+        mock_session.get.return_value = _make_response(
+            200,
+            {
+                "meta": {"count": 4, "page": 1, "per_page": 10},
+                "results": [
+                    _sample_openalex_work(
+                        work_id="https://openalex.org/W1001",
+                        title="Unrelated Title With Same OpenAlex ID",
+                        doi=None,
+                    ),
+                    _sample_openalex_work(
+                        work_id="https://openalex.org/W9002",
+                        title="Different Title With Same DOI",
+                        doi="https://doi.org/10.1038/S41560-025-02001",
+                    ),
+                    _sample_openalex_work(
+                        work_id="https://openalex.org/W9003",
+                        title="Wide Temperature Fluorinated Gel Electrolyte",
+                        doi="10.1016/j.other.2025.0001",
+                    ),
+                    _sample_openalex_work(
+                        work_id="https://openalex.org/W9004",
+                        title="Brand New Sulfide Interface Paper",
+                        doi="10.1016/j.other.2025.0002",
+                    ),
+                ],
+            },
+        )
+        client = FrontierSearchClient(session=mock_session, openalex_api_key="")
+        res = client.search_papers(
+            "solid electrolyte",
+            max_papers=10,
+            exclude_paper_ids=["W1001"],
+            exclude_dois=["10.1038/s41560-025-02001"],
+            exclude_titles=["Wide-Temperature Fluorinated Gel Electrolyte!"],
+            backfill_abstracts=False,
+        )
+        assert [p.paper_id for p in res.papers] == ["W9004"]
+        assert res.duplicates_skipped == 3
+
+    def test_cursor_continuation_tracks_metadata_and_marks_exhausted_when_next_cursor_none(self) -> None:
+        mock_session = MagicMock(spec=requests.Session)
+        seen_params: List[Dict[str, Any]] = []
+
+        all_works = [
+            _sample_openalex_work(
+                work_id=f"https://openalex.org/W{i:03d}",
+                title=f"Cursor Study {i}",
+                doi=f"10.1038/s41560-025-{i:04d}",
+            )
+            for i in range(1, 6)
+        ]
+
+        def fake_get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> MagicMock:
+            p = dict(params or {})
+            seen_params.append(p)
+            cur = p["cursor"]
+            pp = int(p["per-page"])
+            offset = 0 if cur == "*" else int(cur.split(":")[1])
+            batch = all_works[offset : offset + pp]
+            nxt = offset + len(batch)
+            next_cur = f"CUR:{nxt}" if nxt < len(all_works) else None
+            return _make_response(
+                200,
+                {"meta": {"count": len(all_works), "next_cursor": next_cur}, "results": batch},
+            )
+
+        mock_session.get.side_effect = fake_get
+        client = FrontierSearchClient(session=mock_session, openalex_api_key="test-oa-key")
+
+        # Initial batch uses SearchQueryConfig.sort automatically
+        cfg = SearchQueryConfig(keywords="sulfide electrolyte", max_papers=3, sort="date")
+        r1 = client.search_papers(cfg, backfill_abstracts=False)
+        assert [p.paper_id for p in r1.papers] == ["W001", "W002", "W003"]
+        assert seen_params[0]["sort"] == "publication_date:desc"
+        assert r1.pagination_mode == "cursor"
+        assert r1.next_cursor == "CUR:3"
+        assert r1.next_page is None
+        assert r1.has_more_results is True
+        assert r1.pagination_exhausted_reason is None
+
+        # Continue from cursor -> fetches final 2 and exhausts cleanly
+        r2 = client.search_papers(
+            cfg,
+            max_papers=3,
+            cursor=r1.next_cursor,
+            exclude_paper_ids=[p.paper_id for p in r1.papers],
+            backfill_abstracts=False,
+        )
+        assert [p.paper_id for p in r2.papers] == ["W004", "W005"]
+        assert r2.pagination_mode == "cursor"
+        assert r2.next_cursor is None
+        assert r2.next_page is None
+        assert r2.has_more_results is False
+        assert r2.pagination_exhausted_reason == "exhausted"
+
+    def test_keyless_mid_page_truncation_keeps_same_page_and_captures_tail_without_skipping(self) -> None:
+        mock_session = MagicMock(spec=requests.Session)
+        captured_pages: List[Tuple[int, int]] = []
+
+        # 75 total papers; page size fixed at 50
+        all_works = [
+            _sample_openalex_work(
+                work_id=f"https://openalex.org/W{i:03d}",
+                title=f"Mid-Page Paper {i}",
+                doi=f"10.1016/j.joule.2025.{i:05d}",
+            )
+            for i in range(1, 76)
+        ]
+
+        def fake_get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> MagicMock:
+            p = dict(params or {})
+            assert "cursor" not in p
+            page_num = int(p["page"])
+            pp = int(p["per-page"])
+            captured_pages.append((page_num, pp))
+            offset = (page_num - 1) * pp
+            batch = all_works[offset : offset + pp]
+            return _make_response(
+                200,
+                {"meta": {"count": len(all_works), "page": page_num, "per_page": pp}, "results": batch},
+            )
+
+        mock_session.get.side_effect = fake_get
+
+        # Batch 1: initial fetch of 50 -> consumes all of Page 1 -> next_page=2
+        c1 = FrontierSearchClient(session=mock_session, openalex_api_key="")
+        r1 = c1.search_papers("gel polymer", max_papers=50, backfill_abstracts=False)
+        assert len(r1.papers) == 50
+        assert r1.pagination_mode == "page"
+        assert r1.next_page == 2
+        assert r1.pagination_per_page == 50
+        assert r1.has_more_results is True
+        assert r1.pagination_exhausted_reason is None
+
+        # Batch 2: request +10 on Page 2 (which has 25 remaining papers: W051..W075)
+        # Truncates mid-page on the LAST page -> must keep next_page=2 and has_more_results=True!
+        c2 = FrontierSearchClient(session=mock_session, openalex_api_key="")
+        r2 = c2.search_papers(
+            "gel polymer",
+            max_papers=10,
+            start_page=r1.next_page,
+            pagination_per_page=r1.pagination_per_page,
+            exclude_paper_ids=[p.paper_id for p in r1.papers],
+            backfill_abstracts=False,
+        )
+        assert [p.paper_id for p in r2.papers] == [f"W{i:03d}" for i in range(51, 61)]
+        assert r2.next_page == 2
+        assert r2.pagination_per_page == 50
+        assert r2.has_more_results is True
+        assert r2.pagination_exhausted_reason is None
+
+        # Batch 3: request +25 starting from next_page=2 -> deduplicates W051..W060, captures tail W061..W075, then exhausts!
+        seen_ids = [p.paper_id for p in r1.papers] + [p.paper_id for p in r2.papers]
+        c3 = FrontierSearchClient(session=mock_session, openalex_api_key="")
+        r3 = c3.search_papers(
+            "gel polymer",
+            max_papers=25,
+            start_page=r2.next_page,
+            pagination_per_page=r2.pagination_per_page,
+            exclude_paper_ids=seen_ids,
+            backfill_abstracts=False,
+        )
+        assert [p.paper_id for p in r3.papers] == [f"W{i:03d}" for i in range(61, 76)]
+        assert r3.duplicates_skipped == 10
+        assert r3.next_page is None
+        assert r3.has_more_results is False
+        assert r3.pagination_exhausted_reason == "exhausted"
+
+        # Combined collection has all 75 papers in exact order with zero skips and zero duplicates
+        combined_ids = [p.paper_id for p in (r1.papers + r2.papers + r3.papers)]
+        assert combined_ids == [f"W{i:03d}" for i in range(1, 76)]
+        assert captured_pages == [(1, 50), (2, 50), (2, 50)]
+
+    def test_keyless_per_page_realignment_50_to_plus_500_without_skips(self) -> None:
+        mock_session = MagicMock(spec=requests.Session)
+        captured_calls: List[Tuple[int, int]] = []
+
+        all_works = [
+            _sample_openalex_work(
+                work_id=f"https://openalex.org/W{i:04d}",
+                title=f"Realign Paper {i}",
+                doi=f"10.1038/s41560-025-{i:05d}",
+            )
+            for i in range(1, 701)
+        ]
+
+        def fake_get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> MagicMock:
+            p = dict(params or {})
+            assert "cursor" not in p
+            page_num = int(p["page"])
+            pp = int(p["per-page"])
+            captured_calls.append((page_num, pp))
+            offset = (page_num - 1) * pp
+            batch = all_works[offset : offset + pp]
+            return _make_response(
+                200,
+                {"meta": {"count": len(all_works), "page": page_num, "per_page": pp}, "results": batch},
+            )
+
+        mock_session.get.side_effect = fake_get
+
+        # Step 1: initial fetch of 50 -> page 1, per-page=50 -> next_page=2, pagination_per_page=50
+        c1 = FrontierSearchClient(session=mock_session, openalex_api_key="")
+        r1 = c1.search_papers("solid electrolyte", max_papers=50, backfill_abstracts=False)
+        assert len(r1.papers) == 50
+        assert r1.next_page == 2
+        assert r1.pagination_per_page == 50
+        assert r1.has_more_results is True
+
+        # Step 2: Load More +500 -> realigns per-page=200, start_page=(50 // 200) + 1 = 1
+        c2 = FrontierSearchClient(session=mock_session, openalex_api_key="")
+        r2 = c2.search_papers(
+            "solid electrolyte",
+            max_papers=500,
+            start_page=r1.next_page,
+            pagination_per_page=r1.pagination_per_page,
+            exclude_paper_ids=[p.paper_id for p in r1.papers],
+            backfill_abstracts=False,
+        )
+        assert len(r2.papers) == 500
+        assert r2.papers[0].paper_id == "W0051"
+        assert r2.papers[-1].paper_id == "W0550"
+        assert r2.duplicates_skipped == 50
+        # Stopped mid-page on Page 3 (401..600 -> consumed 401..550, 551..600 remain)
+        assert r2.next_page == 3
+        assert r2.pagination_per_page == 200
+        assert r2.has_more_results is True
+        assert captured_calls == [(1, 50), (1, 200), (2, 200), (3, 200)]
+
+        # Step 3: Load More +500 again -> finishes tail 551..600 + 601..700 and exhausts
+        c3 = FrontierSearchClient(session=mock_session, openalex_api_key="")
+        r3 = c3.search_papers(
+            "solid electrolyte",
+            max_papers=500,
+            start_page=r2.next_page,
+            pagination_per_page=r2.pagination_per_page,
+            exclude_paper_ids=[p.paper_id for p in (r1.papers + r2.papers)],
+            backfill_abstracts=False,
+        )
+        assert len(r3.papers) == 150
+        assert r3.papers[0].paper_id == "W0551"
+        assert r3.papers[-1].paper_id == "W0700"
+        assert r3.next_page is None
+        assert r3.has_more_results is False
+        assert r3.pagination_exhausted_reason == "exhausted"
+
+        combined = [p.paper_id for p in (r1.papers + r2.papers + r3.papers)]
+        assert combined == [f"W{i:04d}" for i in range(1, 701)]
+
+        # Verify deduplicate=False does NOT realign (keeps prev_per_page=50, start_page=2)
+        captured_no_dedup: List[Tuple[int, int]] = []
+        mock_no_dedup = MagicMock(spec=requests.Session)
+
+        def fake_get_no_dedup(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> MagicMock:
+            p = dict(params or {})
+            page_num = int(p["page"])
+            pp = int(p["per-page"])
+            captured_no_dedup.append((page_num, pp))
+            offset = (page_num - 1) * pp
+            batch = all_works[offset : offset + pp]
+            return _make_response(
+                200,
+                {"meta": {"count": len(all_works), "page": page_num, "per_page": pp}, "results": batch},
+            )
+
+        mock_no_dedup.get.side_effect = fake_get_no_dedup
+        c_nd = FrontierSearchClient(session=mock_no_dedup, openalex_api_key="")
+        r_nd = c_nd.search_papers(
+            "solid electrolyte",
+            max_papers=100,
+            start_page=2,
+            pagination_per_page=50,
+            deduplicate=False,
+            backfill_abstracts=False,
+        )
+        assert captured_no_dedup == [(2, 50), (3, 50)]
+        assert r_nd.papers[0].paper_id == "W0051"
+        assert r_nd.papers[-1].paper_id == "W0150"
+        assert r_nd.pagination_per_page == 50
+
+    def test_keyless_10000_cap_handles_mid_page_50_and_exhaustion(self) -> None:
+        mock_session = MagicMock(spec=requests.Session)
+        requested_pages: List[int] = []
+
+        def fake_get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> MagicMock:
+            p = dict(params or {})
+            page_num = int(p["page"])
+            pp = int(p["per-page"])
+            assert page_num * pp <= OPENALEX_MAX_PAGE_OFFSET
+            requested_pages.append(page_num)
+            offset = (page_num - 1) * pp
+            batch = [
+                _sample_openalex_work(
+                    work_id=f"https://openalex.org/W{offset + i:06d}",
+                    title=f"Cap Paper {offset + i}",
+                    doi=f"10.1016/j.jpowsour.2025.{offset + i:06d}",
+                )
+                for i in range(1, pp + 1)
+            ]
+            return _make_response(
+                200,
+                {"meta": {"count": 25000, "page": page_num, "per_page": pp}, "results": batch},
+            )
+
+        mock_session.get.side_effect = fake_get
+
+        # 1. Mid-page stop on Page 50 (takes 100 of 200) -> keeps next_page=50, has_more_results=True
+        c1 = FrontierSearchClient(session=mock_session, openalex_api_key="")
+        r1 = c1.search_papers(
+            "solid electrolyte",
+            max_papers=100,
+            start_page=50,
+            pagination_per_page=200,
+            backfill_abstracts=False,
+        )
+        assert len(r1.papers) == 100
+        assert r1.next_page == 50
+        assert r1.has_more_results is True
+        assert r1.pagination_exhausted_reason is None
+
+        # 2. Consuming tail of Page 50 hits the 10,000 cap -> keyless_cap_10000, next_page=None
+        c2 = FrontierSearchClient(session=mock_session, openalex_api_key="")
+        r2 = c2.search_papers(
+            "solid electrolyte",
+            max_papers=200,
+            start_page=r1.next_page,
+            pagination_per_page=r1.pagination_per_page,
+            exclude_paper_ids=[p.paper_id for p in r1.papers],
+            backfill_abstracts=False,
+        )
+        assert len(r2.papers) == 100
+        assert r2.next_page is None
+        assert r2.has_more_results is False
+        assert r2.pagination_exhausted_reason == "keyless_cap_10000"
+        assert requested_pages == [50, 50]
+
+        # 3. Direct request past 10,000 ceiling makes 0 HTTP calls and sets keyless_cap_10000
+        c3 = FrontierSearchClient(session=mock_session, openalex_api_key="")
+        r3 = c3.search_papers(
+            "solid electrolyte",
+            max_papers=200,
+            start_page=51,
+            pagination_per_page=200,
+            backfill_abstracts=False,
+        )
+        assert r3.papers == []
+        assert r3.search_failed is False
+        assert r3.next_page is None
+        assert r3.has_more_results is False
+        assert r3.pagination_exhausted_reason == "keyless_cap_10000"
+        assert requested_pages == [50, 50]
+
+    def test_continuation_failure_safety_never_falls_back_and_preserves_pointers(self) -> None:
+        # 1. Keyless continuation fails on page 0 -> no S2/EPMC fallback, pointers preserved, search_failed=True
+        mock_keyless_fail = MagicMock(spec=requests.Session)
+
+        def fail_oa_only(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> MagicMock:
+            if url == OPENALEX_WORKS_URL:
+                return _make_response(503, {"message": "Temporary outage"})
+            raise AssertionError(f"Continuation must NOT call fallback URL {url}")
+
+        mock_keyless_fail.get.side_effect = fail_oa_only
+        c_kf = FrontierSearchClient(session=mock_keyless_fail, openalex_api_key="", max_retries=0)
+        r_kf = c_kf.search_papers(
+            "solid electrolyte",
+            max_papers=500,
+            start_page=2,
+            pagination_per_page=50,
+            backfill_abstracts=False,
+        )
+        assert r_kf.papers == []
+        assert r_kf.search_failed is True
+        assert r_kf.source_api == "openalex"
+        assert r_kf.pagination_mode == "page"
+        # Original incoming pointers preserved even though 50 -> +500 would have realigned
+        assert r_kf.next_page == 2
+        assert r_kf.pagination_per_page == 50
+        assert r_kf.has_more_results is True
+        assert r_kf.pagination_exhausted_reason is None
+        assert len(r_kf.warnings) == 1
+
+        # 2. Keyless mid-append failure (page 1 succeeds, page 2 fails) -> returns page 1 & preserves next_page=2
+        mock_mid_fail = MagicMock(spec=requests.Session)
+
+        def page1_ok_page2_503(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> MagicMock:
+            assert url == OPENALEX_WORKS_URL
+            p = dict(params or {})
+            page_num = int(p["page"])
+            pp = int(p["per-page"])
+            if page_num == 1:
+                batch = [
+                    _sample_openalex_work(
+                        work_id=f"https://openalex.org/W{i:04d}",
+                        title=f"Mid-Fail Paper {i}",
+                        doi=f"10.1038/s41560-025-{i:05d}",
+                    )
+                    for i in range(1, pp + 1)
+                ]
+                return _make_response(200, {"meta": {"count": 1000, "page": 1, "per_page": pp}, "results": batch})
+            return _make_response(503, {"message": "Page 2 failure"})
+
+        mock_mid_fail.get.side_effect = page1_ok_page2_503
+        c_mf = FrontierSearchClient(session=mock_mid_fail, openalex_api_key="", max_retries=0)
+        r_mf = c_mf.search_papers(
+            "solid electrolyte",
+            max_papers=500,
+            start_page=2,
+            pagination_per_page=50,
+            exclude_paper_ids=[f"W{i:04d}" for i in range(1, 51)],
+            backfill_abstracts=False,
+        )
+        assert len(r_mf.papers) == 150
+        assert r_mf.search_failed is False
+        assert r_mf.next_page == 2
+        assert r_mf.pagination_per_page == 200
+        assert r_mf.has_more_results is True
+        assert r_mf.pagination_exhausted_reason is None
+        assert len(r_mf.warnings) == 1
+
+        # 3. Cursor continuation fails on page 0 -> no S2/EPMC fallback, cursor preserved, search_failed=True
+        mock_cur_fail = MagicMock(spec=requests.Session)
+        mock_cur_fail.get.side_effect = fail_oa_only
+        c_cf = FrontierSearchClient(session=mock_cur_fail, openalex_api_key="oa-key", max_retries=0)
+        r_cf = c_cf.search_papers(
+            "solid electrolyte",
+            max_papers=50,
+            cursor="SAVED_CUR_77",
+            backfill_abstracts=False,
+        )
+        assert r_cf.papers == []
+        assert r_cf.search_failed is True
+        assert r_cf.source_api == "openalex"
+        assert r_cf.pagination_mode == "cursor"
+        assert r_cf.next_cursor == "SAVED_CUR_77"
+        assert r_cf.has_more_results is True
+        assert r_cf.pagination_exhausted_reason is None
+
+    def test_fallback_apis_mark_fallback_limit_and_no_more_results(self) -> None:
+        # 1. Semantic Scholar initial search rescue -> has_more_results=False, pagination_exhausted_reason="fallback_limit"
+        mock_s2 = MagicMock(spec=requests.Session)
+
+        def s2_rescue(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> MagicMock:
+            if url == OPENALEX_WORKS_URL:
+                raise requests.ConnectionError("OpenAlex down")
+            if url == f"{SEMANTIC_SCHOLAR_BASE_URL}/paper/search":
+                return _make_response(
+                    200,
+                    {
+                        "total": 500,
+                        "data": [
+                            {
+                                "paperId": "s2_fb_1",
+                                "title": "S2 Fallback Rescue Paper",
+                                "abstract": "Fluorinated gel polymer electrolyte.",
+                                "year": 2025,
+                                "venue": "Joule",
+                                "authors": [{"name": "A. Author"}],
+                                "externalIds": {"DOI": "10.1016/j.joule.2025.901"},
+                            }
+                        ],
+                    },
+                )
+            raise AssertionError(f"Unexpected GET {url}")
+
+        mock_s2.get.side_effect = s2_rescue
+        res_s2 = FrontierSearchClient(session=mock_s2).search_papers(
+            "gel polymer",
+            max_papers=10,
+            backfill_abstracts=False,
+        )
+        assert res_s2.source_api == "semantic_scholar"
+        assert res_s2.search_failed is False
+        assert res_s2.has_more_results is False
+        assert res_s2.pagination_exhausted_reason == "fallback_limit"
+        assert res_s2.pagination_mode is None
+        assert res_s2.next_cursor is None
+        assert res_s2.next_page is None
+
+        # 2. Europe PMC initial search rescue -> has_more_results=False, pagination_exhausted_reason="fallback_limit"
+        mock_epmc = MagicMock(spec=requests.Session)
+
+        def epmc_rescue(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> MagicMock:
+            if url == OPENALEX_WORKS_URL:
+                raise requests.ConnectionError("OpenAlex down")
+            if url == EUROPEPMC_SEARCH_URL:
+                return _make_response(
+                    200,
+                    {"hitCount": 250, "resultList": {"result": [_sample_epmc_work()]}},
+                )
+            raise AssertionError(f"Unexpected GET {url}")
+
+        mock_epmc.get.side_effect = epmc_rescue
+        res_epmc = FrontierSearchClient(session=mock_epmc).search_papers(
+            "gel polymer",
+            max_papers=10,
+            backfill_abstracts=False,
+            allow_s2_search_fallback=False,
+        )
+        assert res_epmc.source_api == "europe_pmc"
+        assert res_epmc.search_failed is False
+        assert res_epmc.has_more_results is False
+        assert res_epmc.pagination_exhausted_reason == "fallback_limit"
+        assert res_epmc.pagination_mode is None
+        assert res_epmc.next_cursor is None
+        assert res_epmc.next_page is None
+
+
 

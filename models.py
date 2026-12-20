@@ -327,6 +327,10 @@ class SearchQueryConfig(BaseModel):
         default=False,
         description="When True, restrict retrieval to works that include an abstract",
     )
+    sort: str = Field(
+        default="relevance",
+        description="Result sort order ('relevance', 'date', or 'citations')",
+    )
 
     @field_validator("journal_filter", mode="before")
     @classmethod
@@ -337,6 +341,20 @@ class SearchQueryConfig(BaseModel):
     @classmethod
     def _parse_optional_ints(cls, v: Any) -> Optional[int]:
         return coerce_optional_int(v)
+
+    @field_validator("sort", mode="before")
+    @classmethod
+    def _normalize_sort(cls, v: Any) -> str:
+        if v is None:
+            return "relevance"
+        if isinstance(v, bool) or not isinstance(v, str):
+            raise ValueError(f"Unsupported sort {v!r}; expected 'relevance', 'date', or 'citations'")
+        low = v.strip().lower()
+        if not low:
+            return "relevance"
+        if low in ("relevance", "date", "citations"):
+            return low
+        raise ValueError(f"Unsupported sort {v!r}; expected 'relevance', 'date', or 'citations'")
 
     @model_validator(mode="after")
     def _validate_year_range(self) -> "SearchQueryConfig":
@@ -482,6 +500,13 @@ class SweepCheckpoint(BaseModel):
     query: SearchQueryConfig
     status: SweepStatus = SweepStatus.IDLE
     next_cursor: Optional[str] = None
+    next_page: Optional[int] = Field(default=None, ge=1)
+    pagination_per_page: Optional[int] = Field(default=None, ge=1, le=200)
+    pagination_mode: Optional[str] = None
+    has_more_results: Optional[bool] = None
+    pagination_exhausted_reason: Optional[str] = None
+    source_api: str = Field(default="openalex")
+    total_available: int = Field(default=0, ge=0)
     total_fetched: int = Field(default=0, ge=0)
     total_with_abstract: int = Field(default=0, ge=0)
     processed_paper_ids: List[str] = Field(default_factory=list)
@@ -490,6 +515,57 @@ class SweepCheckpoint(BaseModel):
     last_error: Optional[str] = None
     fallback_reasons: List[str] = Field(default_factory=list)
     updated_at: Optional[str] = None
+
+    @field_validator("pagination_mode", mode="before")
+    @classmethod
+    def _normalize_pagination_mode(cls, v: Any) -> Optional[str]:
+        if v is None:
+            return None
+        if isinstance(v, bool) or not isinstance(v, str):
+            raise ValueError(f"Unsupported pagination_mode {v!r}; expected 'cursor', 'page', or None")
+        low = v.strip().lower()
+        if not low:
+            return None
+        if low in ("cursor", "page"):
+            return low
+        raise ValueError(f"Unsupported pagination_mode {v!r}; expected 'cursor', 'page', or None")
+
+    @field_validator("pagination_exhausted_reason", mode="before")
+    @classmethod
+    def _normalize_exhausted_reason(cls, v: Any) -> Optional[str]:
+        if v is None:
+            return None
+        if isinstance(v, bool) or not isinstance(v, str):
+            raise ValueError(
+                f"Unsupported pagination_exhausted_reason {v!r}; "
+                "expected 'exhausted', 'keyless_cap_10000', 'fallback_limit', or None"
+            )
+        low = v.strip().lower()
+        if not low:
+            return None
+        if low in ("exhausted", "keyless_cap_10000", "fallback_limit"):
+            return low
+        raise ValueError(
+            f"Unsupported pagination_exhausted_reason {v!r}; "
+            "expected 'exhausted', 'keyless_cap_10000', 'fallback_limit', or None"
+        )
+
+    @field_validator("source_api", mode="before")
+    @classmethod
+    def _normalize_source_api(cls, v: Any) -> str:
+        if v is None:
+            return "openalex"
+        if isinstance(v, bool) or not isinstance(v, str):
+            raise ValueError(f"Unsupported source_api {v!r}")
+        low = v.strip().lower()
+        return low if low else "openalex"
+
+    @field_validator("total_available", mode="before")
+    @classmethod
+    def _parse_total_available(cls, v: Any) -> Any:
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return 0
+        return v
 
 
 # =============================================================================

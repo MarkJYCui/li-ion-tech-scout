@@ -38,6 +38,8 @@ from scouting.reality_audit import get_applicable_metrics, get_benchmark_profile
 from ui.styles import inject_global_styles
 from ui.tab_brief import render_brief_tab, reset_tab4_state
 from ui.tab_literature import (
+    APPEND_FLASH_KEY,
+    SEARCH_FLASH_KEY,
     bump_tab1_table_editor_rev,
     pause_active_sweep,
     render_literature_tab,
@@ -89,6 +91,9 @@ TAB_LABEL_KEYS: Tuple[str, ...] = (
 
 _TAB_FILTER_AND_DRAFT_EXACT_KEYS: Tuple[str, ...] = (
     "t1_cards_pagination",
+    APPEND_FLASH_KEY,
+    SEARCH_FLASH_KEY,
+    "_t1_ckpt_flash_msg",
     "t3_family_search",
     "t3_crossover_shortlist_only",
     "t3_heatmap_top_n",
@@ -283,11 +288,13 @@ def hydrate_demo_workspace(bundle_id: str, lang: str) -> DemoBundle:
 
     # Sync Tab 1 query state immediately (before Tab 1 widgets instantiate) AND queue pending sync
     dq = bundle.meta.default_query
+    demo_sort = dq.sort if dq.sort in ("relevance", "date", "citations") else "relevance"
     sync_fields: Dict[str, Any] = {
         "t1_keywords": dq.keywords,
         "t1_journals": ", ".join(dq.journal_filter),
         "t1_all_years": dq.year_from is None and dq.year_to is None,
         "t1_require_abstract": bool(dq.require_abstract),
+        "t1_sort": demo_sort,
     }
     if dq.year_from is not None:
         sync_fields["t1_year_from"] = dq.year_from
@@ -295,6 +302,8 @@ def hydrate_demo_workspace(bundle_id: str, lang: str) -> DemoBundle:
         sync_fields["t1_year_to"] = dq.year_to
     for sync_k, sync_v in sync_fields.items():
         st.session_state[sync_k] = sync_v
+    for lang_code in LANGUAGE_LABELS:
+        st.session_state[f"t1_sort_{lang_code}"] = demo_sort
     st.session_state["_t1_pending_query_sync"] = sync_fields
 
     # Hydrate Tabs 2–4 demo data
@@ -365,9 +374,12 @@ def reset_custom_workspace() -> None:
         "t1_year_from": 2020,
         "t1_year_to": 2026,
         "t1_require_abstract": False,
+        "t1_sort": "relevance",
     }
     for sync_k, sync_v in custom_sync.items():
         st.session_state[sync_k] = sync_v
+    for lang_code in LANGUAGE_LABELS:
+        st.session_state[f"t1_sort_{lang_code}"] = "relevance"
     st.session_state["_t1_pending_query_sync"] = custom_sync
 
 

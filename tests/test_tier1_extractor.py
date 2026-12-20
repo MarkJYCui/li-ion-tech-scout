@@ -1674,4 +1674,239 @@ def test_aq_prefixed_api_key_redacted_and_client_init_error_never_falls_back_off
     assert len(ckpt.processed_paper_ids) == 0
 
 
+# =============================================================================
+# 12. Incremental Load More Continuation Metadata & Merge Preservation
+# =============================================================================
+
+
+def test_init_sweep_checkpoint_persists_continuation_metadata_roundtrip(tmp_path: Path) -> None:
+    papers = [_make_paper(i) for i in range(4)]
+    query = SearchQueryConfig(keywords="gel polymer", sort="citations", batch_size=5)
+    ckpt = init_sweep_checkpoint(
+        query,
+        papers,
+        next_cursor=None,
+        next_page=2,
+        pagination_per_page=50,
+        pagination_mode="page",
+        has_more_results=True,
+        pagination_exhausted_reason=None,
+        source_api="openalex",
+        total_available=420,
+    )
+    assert ckpt.query.sort == "citations"
+    assert ckpt.next_page == 2
+    assert ckpt.pagination_per_page == 50
+    assert ckpt.pagination_mode == "page"
+    assert ckpt.has_more_results is True
+    assert ckpt.pagination_exhausted_reason is None
+    assert ckpt.source_api == "openalex"
+    assert ckpt.total_available == 420
+
+    out_path = tmp_path / "continuation_ckpt.json"
+    save_checkpoint_json(ckpt, path=out_path)
+    reloaded = load_checkpoint_json(out_path)
+    assert reloaded.query.sort == "citations"
+    assert reloaded.next_page == 2
+    assert reloaded.pagination_per_page == 50
+    assert reloaded.pagination_mode == "page"
+    assert reloaded.has_more_results is True
+    assert reloaded.pagination_exhausted_reason is None
+    assert reloaded.source_api == "openalex"
+    assert reloaded.total_available == 420
+
+
+def test_resume_checkpoint_preserves_state_deduplicates_id_doi_title_and_auto_start_false() -> None:
+    initial_papers = [_make_paper(i) for i in range(3)]
+    query = SearchQueryConfig(keywords="gel polymer", sort="date", batch_size=5)
+    ckpt = init_sweep_checkpoint(
+        query,
+        initial_papers,
+        next_page=2,
+        pagination_per_page=50,
+        pagination_mode="page",
+        has_more_results=True,
+        source_api="openalex",
+        total_available=250,
+    )
+
+    # Simulate completed screening with Gemini + heuristic_fallback + shortlist + LLM usage
+    ckpt.entries[0].extraction = Tier1AbstractExtraction(
+        paper_id=initial_papers[0].paper_id,
+        electrolyte_or_tech_class="In-situ Gel-Polymer (QSE)",
+        cathode_material="NCM811",
+        relevance_score=9.4,
+        extraction_method="gemini",
+    )
+    ckpt.entries[0].shortlisted = True
+    ckpt.entries[1].extraction = Tier1AbstractExtraction(
+        paper_id=initial_papers[1].paper_id,
+        electrolyte_or_tech_class="Sulfide SSB",
+        relevance_score=7.2,
+        extraction_method="heuristic_fallback",
+        fallback_reason="Gemini returned an unreadable response (invalid JSON) for this abstract.",
+    )
+    ckpt.entries[2].extraction = Tier1AbstractExtraction(
+        paper_id=initial_papers[2].paper_id,
+        electrolyte_or_tech_class="Halide Composite",
+        relevance_score=8.1,
+        extraction_method="gemini",
+    )
+    ckpt.processed_paper_ids = [p.paper_id for p in initial_papers]
+    ckpt.llm_requests_used = 4
+    ckpt.fallback_reasons = ["Gemini returned an unreadable response (invalid JSON) for this abstract."]
+    ckpt.status = SweepStatus.COMPLETED
+
+    # Build append batch containing duplicates by paper_id, DOI, normalized title, intra-batch dup, and 2 new papers
+    dup_by_id = PaperRecord(
+        paper_id="https://openalex.org/w1000",
+        title="Completely Different Title For Same Paper ID",
+        doi="10.9999/different.doi.1",
+        abstract=initial_papers[0].abstract,
+    )
+    dup_by_doi = PaperRecord(
+        paper_id="W9901",
+        title="Completely Different Title For Same DOI",
+        doi=f"https://doi.org/{initial_papers[1].doi.upper()}",
+        abstract=initial_papers[1].abstract,
+    )
+    dup_by_title = PaperRecord(
+        paper_id="W9902",
+        title=initial_papers[2].title.lower().replace(":", " ").replace("-", " "),
+        doi="10.9999/different.doi.2",
+        abstract=initial_papers[2].abstract,
+    )
+    new_p1 = _make_paper(10)
+    new_p1_intra_dup = PaperRecord(
+        paper_id="W9910",
+        title=new_p1.title.upper(),
+        doi="10.9999/different.doi.3",
+        abstract=new_p1.abstract,
+    )
+    new_p2 = _make_paper(11)
+
+    # Append with auto_start=False -> COMPLETED transitions cleanly to PAUSED while preserving all prior state
+    merged = resume_checkpoint(
+        ckpt,
+        new_papers=[dup_by_id, dup_by_doi, dup_by_title, new_p1, new_p1_intra_dup, new_p2],
+        next_page=3,
+        pagination_per_page=200,
+        has_more_results=True,
+        total_available=300,
+        auto_start=False,
+    )
+
+    assert merged.status == SweepStatus.PAUSED
+    assert merged.total_fetched == 5
+    assert merged.total_with_abstract == 5
+    assert [e.paper.paper_id for e in merged.entries] == ["W1000", "W1001", "W1002", "W1010", "W1011"]
+
+    # Prior extractions, shortlisted flags, processed_paper_ids, llm_requests_used, fallback_reasons preserved
+    assert merged.entries[0].shortlisted is True
+    assert merged.entries[0].extraction == ckpt.entries[0].extraction
+    assert merged.entries[1].extraction == ckpt.entries[1].extraction
+    assert merged.entries[2].extraction == ckpt.entries[2].extraction
+    assert merged.entries[3].extraction is None
+    assert merged.entries[4].extraction is None
+    assert merged.processed_paper_ids == ["W1000", "W1001", "W1002"]
+    assert merged.llm_requests_used == 4
+    assert merged.fallback_reasons == ckpt.fallback_reasons
+
+    # Updated continuation kwargs applied; omitted continuation kwargs preserved via sentinel
+    assert merged.next_page == 3
+    assert merged.pagination_per_page == 200
+    assert merged.pagination_mode == "page"
+    assert merged.has_more_results is True
+    assert merged.pagination_exhausted_reason is None
+    assert merged.source_api == "openalex"
+    assert merged.total_available == 300
+
+    # Seamless Step 2 continuation screens ONLY the 2 newly appended papers
+    sent_ids: List[str] = []
+
+    def tracking_llm(batch: List[PaperRecord], prompt: str) -> str:
+        sent_ids.extend(p.paper_id for p in batch)
+        return _make_valid_batch_json(batch, wrapper=True)
+
+    clock = FakeClock()
+    ext = Tier1AbstractExtractor(
+        batch_size=5,
+        llm_caller=tracking_llm,
+        clock=clock.time,
+        sleeper=clock.sleep,
+    )
+    finished = ext.run_sweep_chunk(merged, max_batches=5)
+    assert sent_ids == ["W1010", "W1011"]
+    assert finished.status == SweepStatus.COMPLETED
+    assert finished.llm_requests_used == 5
+    assert finished.entries[0].shortlisted is True
+
+
+def test_resume_checkpoint_auto_start_false_idle_and_completed_edges_and_sentinel_preservation() -> None:
+    # 1. Unscreened IDLE checkpoint + append with usable abstracts + auto_start=False -> remains IDLE
+    query = SearchQueryConfig(keywords="sulfide SSB", batch_size=5)
+    idle_ckpt = init_sweep_checkpoint(
+        query,
+        [_make_paper(0)],
+        next_page=2,
+        pagination_per_page=50,
+        pagination_mode="page",
+        has_more_results=True,
+        total_available=100,
+    )
+    appended_idle = resume_checkpoint(
+        idle_ckpt,
+        new_papers=[_make_paper(1)],
+        auto_start=False,
+    )
+    assert appended_idle.status == SweepStatus.IDLE
+    assert appended_idle.total_fetched == 2
+    # Sentinel-guarded metadata untouched when omitted
+    assert appended_idle.next_page == 2
+    assert appended_idle.pagination_per_page == 50
+    assert appended_idle.pagination_mode == "page"
+    assert appended_idle.has_more_results is True
+    assert appended_idle.total_available == 100
+
+    # 2. Default auto_start=True transitions IDLE with pending abstracts -> RUNNING
+    started = resume_checkpoint(appended_idle)
+    assert started.status == SweepStatus.RUNNING
+
+    # 3. COMPLETED checkpoint + append paper WITHOUT usable abstract + auto_start=False -> stays COMPLETED
+    done_ckpt = init_sweep_checkpoint(query, [_make_paper(0)], next_page=2, pagination_mode="page", has_more_results=True)
+    done_ckpt.entries[0].extraction = Tier1AbstractExtraction(paper_id="W1000", relevance_score=8.0)
+    done_ckpt.processed_paper_ids = ["W1000"]
+    done_ckpt.status = SweepStatus.COMPLETED
+
+    no_abs_paper = PaperRecord(paper_id="W2000", title="No Abstract Appended Study", abstract=None)
+    still_done = resume_checkpoint(
+        done_ckpt,
+        new_papers=[no_abs_paper],
+        next_page=None,
+        has_more_results=False,
+        pagination_exhausted_reason="exhausted",
+        auto_start=False,
+    )
+    assert still_done.status == SweepStatus.COMPLETED
+    assert still_done.total_fetched == 2
+    assert still_done.total_with_abstract == 1
+    assert still_done.next_page is None
+    assert still_done.has_more_results is False
+    assert still_done.pagination_exhausted_reason == "exhausted"
+
+    # 4. Unscreened checkpoint where NO papers have usable abstracts + auto_start=False -> COMPLETED
+    empty_abs_ckpt = init_sweep_checkpoint(
+        query,
+        [PaperRecord(paper_id="W3000", title="Abstractless 1", abstract=None)],
+    )
+    empty_abs_merged = resume_checkpoint(
+        empty_abs_ckpt,
+        new_papers=[PaperRecord(paper_id="W3001", title="Abstractless 2", abstract="Too short.")],
+        auto_start=False,
+    )
+    assert empty_abs_merged.status == SweepStatus.COMPLETED
+    assert empty_abs_merged.total_fetched == 2
+    assert empty_abs_merged.total_with_abstract == 0
+
+
 

@@ -40,6 +40,7 @@ from models import (
     VerbatimEvidence,
     coerce_optional_float,
     coerce_optional_int,
+    normalize_doi,
 )
 from scouting.domain_config import (
     ANODE_PATTERNS,
@@ -67,6 +68,7 @@ from scouting.domain_config import (
     normalize_batch_size,
 )
 from scouting.pdf_reader import ParsedPDFDocument, read_pdf, select_tier2_context
+from scouting.search import normalize_paper_id, normalize_title_key
 
 logger = logging.getLogger(__name__)
 
@@ -1134,6 +1136,13 @@ def init_sweep_checkpoint(
     papers: Sequence[PaperRecord],
     *,
     next_cursor: Optional[str] = None,
+    next_page: Optional[int] = None,
+    pagination_per_page: Optional[int] = None,
+    pagination_mode: Optional[str] = None,
+    has_more_results: Optional[bool] = None,
+    pagination_exhausted_reason: Optional[str] = None,
+    source_api: str = "openalex",
+    total_available: int = 0,
     min_abstract_chars: int = DEFAULT_MIN_ABSTRACT_CHARS,
 ) -> SweepCheckpoint:
     """
@@ -1147,9 +1156,10 @@ def init_sweep_checkpoint(
     with_abs_count = 0
 
     for paper in papers:
-        if paper.paper_id in seen_ids:
+        norm_id = normalize_paper_id(paper.paper_id) or paper.paper_id
+        if norm_id in seen_ids:
             continue
-        seen_ids.add(paper.paper_id)
+        seen_ids.add(norm_id)
         entries.append(
             LiteratureScoutEntry(
                 paper=paper,
@@ -1164,6 +1174,13 @@ def init_sweep_checkpoint(
         query=query,
         status=SweepStatus.IDLE,
         next_cursor=next_cursor,
+        next_page=next_page,
+        pagination_per_page=pagination_per_page,
+        pagination_mode=pagination_mode,
+        has_more_results=has_more_results,
+        pagination_exhausted_reason=pagination_exhausted_reason,
+        source_api=source_api,
+        total_available=total_available,
         total_fetched=len(entries),
         total_with_abstract=with_abs_count,
         processed_paper_ids=[],
@@ -1258,34 +1275,102 @@ def resume_checkpoint(
     *,
     new_papers: Optional[Sequence[PaperRecord]] = None,
     next_cursor: Any = _UNSET,
+    next_page: Any = _UNSET,
+    pagination_per_page: Any = _UNSET,
+    pagination_mode: Any = _UNSET,
+    has_more_results: Any = _UNSET,
+    pagination_exhausted_reason: Any = _UNSET,
+    source_api: Any = _UNSET,
+    total_available: Any = _UNSET,
+    auto_start: bool = True,
     min_abstract_chars: int = DEFAULT_MIN_ABSTRACT_CHARS,
 ) -> SweepCheckpoint:
     """
-    Prepare a saved/paused `SweepCheckpoint` for resumption.
+    Prepare a saved/paused `SweepCheckpoint` for resumption or incremental Step 1 append.
 
-    - Preserves all previously extracted entries, fallback reasons, `shortlisted` flags,
-      and `llm_requests_used`.
-    - Optionally merges and deduplicates `new_papers` (by `paper_id`).
-    - Resets status from `QUOTA_PAUSED` / `PAUSED` / `STOPPED` / `IDLE` to `RUNNING`
-      if unprocessed papers remain, or `COMPLETED` if all eligible papers are done.
+    - Preserves all previously extracted entries, `Tier1AbstractExtraction` results,
+      `processed_paper_ids`, `llm_requests_used`, `fallback_reasons`, and `shortlisted` flags.
+    - Optionally merges and deduplicates `new_papers` across `paper_id`, normalized DOI,
+      and normalized title.
+    - Updates any explicitly supplied continuation metadata while preserving omitted fields.
+    - When `auto_start=True` (default), sets status to `RUNNING` if pending abstracts remain,
+      else `COMPLETED`. When `auto_start=False`, sets status to `PAUSED` (if prior papers were
+      already screened) or `IDLE` (if none screened yet) when pending abstracts remain, or
+      `COMPLETED` if none have usable abstracts.
     """
     resumed = checkpoint.model_copy(deep=True)
-    existing_ids = {entry.paper.paper_id for entry in resumed.entries}
+    existing_ids: set[str] = set()
+    existing_dois: set[str] = set()
+    existing_titles: set[str] = set()
+    for entry in resumed.entries:
+        pid = normalize_paper_id(entry.paper.paper_id)
+        if pid:
+            existing_ids.add(pid)
+        doi = normalize_doi(entry.paper.doi)
+        if doi:
+            existing_dois.add(doi)
+        title_key = normalize_title_key(entry.paper.title)
+        if title_key:
+            existing_titles.add(title_key)
 
     if new_papers:
         for paper in new_papers:
-            if paper.paper_id not in existing_ids:
-                existing_ids.add(paper.paper_id)
-                resumed.entries.append(
-                    LiteratureScoutEntry(
-                        paper=paper,
-                        extraction=None,
-                        shortlisted=paper.shortlisted,
-                    )
+            pid = normalize_paper_id(paper.paper_id)
+            doi = normalize_doi(paper.doi)
+            title_key = normalize_title_key(paper.title)
+            if (
+                (pid and pid in existing_ids)
+                or (doi and doi in existing_dois)
+                or (title_key and title_key in existing_titles)
+            ):
+                continue
+            if pid:
+                existing_ids.add(pid)
+            if doi:
+                existing_dois.add(doi)
+            if title_key:
+                existing_titles.add(title_key)
+            resumed.entries.append(
+                LiteratureScoutEntry(
+                    paper=paper,
+                    extraction=None,
+                    shortlisted=paper.shortlisted,
                 )
+            )
 
     if next_cursor is not _UNSET:
         resumed.next_cursor = next_cursor
+    if next_page is not _UNSET:
+        if next_page is not None:
+            if isinstance(next_page, bool) or int(next_page) < 1:
+                raise ValueError(f"next_page must be >= 1, got {next_page!r}")
+            resumed.next_page = int(next_page)
+        else:
+            resumed.next_page = None
+    if pagination_per_page is not _UNSET:
+        if pagination_per_page is not None:
+            if isinstance(pagination_per_page, bool) or not (1 <= int(pagination_per_page) <= 200):
+                raise ValueError(
+                    f"pagination_per_page must be between 1 and 200, got {pagination_per_page!r}"
+                )
+            resumed.pagination_per_page = int(pagination_per_page)
+        else:
+            resumed.pagination_per_page = None
+    if pagination_mode is not _UNSET:
+        resumed.pagination_mode = SweepCheckpoint._normalize_pagination_mode(pagination_mode)
+    if has_more_results is not _UNSET:
+        resumed.has_more_results = None if has_more_results is None else bool(has_more_results)
+    if pagination_exhausted_reason is not _UNSET:
+        resumed.pagination_exhausted_reason = SweepCheckpoint._normalize_exhausted_reason(
+            pagination_exhausted_reason
+        )
+    if source_api is not _UNSET:
+        resumed.source_api = SweepCheckpoint._normalize_source_api(source_api)
+    if total_available is not _UNSET:
+        parsed_total = SweepCheckpoint._parse_total_available(total_available)
+        if isinstance(parsed_total, bool) or int(parsed_total) < 0:
+            raise ValueError(f"total_available must be >= 0, got {total_available!r}")
+        resumed.total_available = int(parsed_total)
 
     # Ensure processed_paper_ids stays synced with all entries holding extractions
     processed_ordered = list(dict.fromkeys(resumed.processed_paper_ids))
@@ -1303,7 +1388,15 @@ def resume_checkpoint(
     resumed.last_error = None
     _sanitize_checkpoint_in_place(resumed)
     remaining = get_pending_papers(resumed, min_abstract_chars=min_abstract_chars)
-    resumed.status = SweepStatus.RUNNING if remaining else SweepStatus.COMPLETED
+    if remaining:
+        if auto_start:
+            resumed.status = SweepStatus.RUNNING
+        else:
+            resumed.status = (
+                SweepStatus.PAUSED if resumed.processed_paper_ids else SweepStatus.IDLE
+            )
+    else:
+        resumed.status = SweepStatus.COMPLETED
     resumed.updated_at = _utc_now_iso()
     return resumed
 

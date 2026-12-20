@@ -147,6 +147,11 @@ class SearchResult:
     source_api: str = "openalex"
     warnings: List[str] = field(default_factory=list)
     search_failed: bool = False
+    next_page: Optional[int] = None
+    pagination_per_page: Optional[int] = None
+    pagination_mode: Optional[str] = None
+    has_more_results: bool = False
+    pagination_exhausted_reason: Optional[str] = None
     _raw_result_count: Optional[int] = field(default=None, repr=False, compare=False)
 
 
@@ -161,6 +166,25 @@ def extract_openalex_short_id(raw_id: Optional[str]) -> Optional[str]:
         return None
     short = _OPENALEX_PREFIX_RE.sub("", raw_id.strip()).strip("/")
     return short or None
+
+
+def normalize_paper_id(paper_id: Optional[str]) -> Optional[str]:
+    """Normalize a canonical paper ID (stripping OpenAlex/DOI URL wrappers and lowercasing)."""
+    if not paper_id or not isinstance(paper_id, str):
+        return None
+    s = paper_id.strip()
+    if not s:
+        return None
+    if _OPENALEX_PREFIX_RE.match(s):
+        s = extract_openalex_short_id(s) or ""
+    else:
+        low_s = s.lower()
+        if low_s.startswith(
+            ("http://doi.org/", "https://doi.org/", "http://dx.doi.org/", "https://dx.doi.org/", "doi:")
+        ):
+            s = normalize_doi(s) or ""
+    s = s.strip().lower()
+    return s or None
 
 
 def clean_title_text(text: Optional[str]) -> Optional[str]:
@@ -759,8 +783,9 @@ def _venue_matches_any_journal(venue: Optional[str], journal_names: Iterable[str
 
 class SessionDeduplicator:
     """
-    Tracks normalized DOIs and normalized titles across a search or sweep session
-    to prevent cross-page and cross-engine duplicates.
+    Tracks normalized paper IDs, normalized DOIs, and normalized titles across a
+    search or sweep session to prevent cross-page, cross-batch, and cross-engine
+    duplicates.
     """
 
     def __init__(
@@ -768,17 +793,29 @@ class SessionDeduplicator:
         exclude_dois: Optional[Iterable[str]] = None,
         exclude_titles: Optional[Iterable[str]] = None,
         existing_papers: Optional[Iterable[PaperRecord]] = None,
+        exclude_paper_ids: Optional[Iterable[str]] = None,
     ) -> None:
+        self.seen_paper_ids: Set[str] = set()
         self.seen_dois: Set[str] = set()
         self.seen_titles: Set[str] = set()
-        self.seed(exclude_dois=exclude_dois, exclude_titles=exclude_titles, existing_papers=existing_papers)
+        self.seed(
+            exclude_dois=exclude_dois,
+            exclude_titles=exclude_titles,
+            existing_papers=existing_papers,
+            exclude_paper_ids=exclude_paper_ids,
+        )
 
     def seed(
         self,
         exclude_dois: Optional[Iterable[str]] = None,
         exclude_titles: Optional[Iterable[str]] = None,
         existing_papers: Optional[Iterable[PaperRecord]] = None,
+        exclude_paper_ids: Optional[Iterable[str]] = None,
     ) -> None:
+        for paper_id in exclude_paper_ids or []:
+            norm_id = normalize_paper_id(paper_id)
+            if norm_id:
+                self.seen_paper_ids.add(norm_id)
         for doi in exclude_dois or []:
             norm = normalize_doi(doi)
             if norm:
@@ -791,6 +828,9 @@ class SessionDeduplicator:
             self.register(paper)
 
     def is_duplicate(self, paper: PaperRecord) -> bool:
+        paper_id = normalize_paper_id(paper.paper_id)
+        if paper_id and paper_id in self.seen_paper_ids:
+            return True
         doi = normalize_doi(paper.doi)
         if doi and doi in self.seen_dois:
             return True
@@ -800,6 +840,9 @@ class SessionDeduplicator:
         return False
 
     def register(self, paper: PaperRecord) -> None:
+        paper_id = normalize_paper_id(paper.paper_id)
+        if paper_id:
+            self.seen_paper_ids.add(paper_id)
         doi = normalize_doi(paper.doi)
         if doi:
             self.seen_dois.add(doi)
@@ -819,6 +862,7 @@ class SessionDeduplicator:
         return unique, skipped
 
     def reset(self) -> None:
+        self.seen_paper_ids.clear()
         self.seen_dois.clear()
         self.seen_titles.clear()
 
@@ -1160,7 +1204,12 @@ class FrontierSearchClient:
         if not isinstance(meta, dict):
             meta = {}
         total_available = int(meta.get("count") or 0)
-        next_cursor = meta.get("next_cursor") if use_cursor else None
+        raw_next_cursor = meta.get("next_cursor") if use_cursor else None
+        next_cursor = (
+            raw_next_cursor.strip()
+            if isinstance(raw_next_cursor, str) and raw_next_cursor.strip()
+            else None
+        )
         raw_results = payload.get("results") if isinstance(payload, dict) else []
         raw_result_count = len(raw_results) if isinstance(raw_results, list) else 0
 
@@ -1185,6 +1234,33 @@ class FrontierSearchClient:
         if backfill_abstracts and parsed:
             s2_filled, epmc_filled = self.backfill_missing_abstracts(parsed, warnings=warnings)
 
+        if use_cursor:
+            pagination_mode = "cursor"
+            pagination_per_page_val: Optional[int] = None
+            next_page_val: Optional[int] = None
+            has_more = bool(next_cursor)
+            exhausted_reason: Optional[str] = None if has_more else "exhausted"
+        else:
+            pagination_mode = "page"
+            pagination_per_page_val = safe_per_page
+            cur_page = int(params["page"])
+            if (
+                raw_result_count == 0
+                or raw_result_count < safe_per_page
+                or (total_available > 0 and cur_page * safe_per_page >= total_available)
+            ):
+                next_page_val = None
+                has_more = False
+                exhausted_reason = "exhausted"
+            elif (cur_page + 1) * safe_per_page > OPENALEX_MAX_PAGE_OFFSET:
+                next_page_val = None
+                has_more = False
+                exhausted_reason = "keyless_cap_10000"
+            else:
+                next_page_val = cur_page + 1
+                has_more = True
+                exhausted_reason = None
+
         return SearchResult(
             papers=parsed,
             next_cursor=next_cursor,
@@ -1194,6 +1270,11 @@ class FrontierSearchClient:
             duplicates_skipped=duplicates_skipped,
             source_api="openalex",
             warnings=warnings,
+            next_page=next_page_val,
+            pagination_per_page=pagination_per_page_val,
+            pagination_mode=pagination_mode,
+            has_more_results=has_more,
+            pagination_exhausted_reason=exhausted_reason,
             _raw_result_count=raw_result_count,
         )
 
@@ -1206,11 +1287,14 @@ class FrontierSearchClient:
         year_to: Optional[int] = None,
         max_papers: Optional[int] = None,
         per_page: int = OPENALEX_MAX_PER_PAGE,
-        sort: str = "relevance",
+        sort: Optional[str] = None,
         cursor: Optional[str] = None,
+        start_page: Optional[int] = None,
+        pagination_per_page: Optional[int] = None,
         backfill_abstracts: bool = True,
         require_abstract: Optional[bool] = None,
         deduplicate: bool = True,
+        exclude_paper_ids: Optional[Iterable[str]] = None,
         exclude_dois: Optional[Iterable[str]] = None,
         exclude_titles: Optional[Iterable[str]] = None,
         allow_s2_search_fallback: bool = True,
@@ -1219,14 +1303,17 @@ class FrontierSearchClient:
     ) -> SearchResult:
         """
         Execute a multi-page OpenAlex search (primary) with server-side journal Source ID
-        lookup, year range filtering, session DOI/title deduplication, and Semantic Scholar
-        + Europe PMC abstract backfill.
+        lookup, year range filtering, session paper_id/DOI/title deduplication, true
+        continuation pagination, and Semantic Scholar + Europe PMC abstract backfill.
 
-        Without `openalex_api_key` (unless an explicit non-default `cursor` token is
-        supplied), uses standard page-number pagination (`page=1, 2, ...`) with a constant
-        `per-page` across pages up to OpenAlex's 10,000-result offset ceiling. With
-        `openalex_api_key`, uses cursor pagination (`cursor=*` -> `next_cursor`) for deep
-        sweeps past 10,000 results.
+        Pagination mode:
+        - Keyed cursor mode (`openalex_api_key` configured or explicit non-default `cursor`
+          token without `start_page`): continues from `cursor` (`*` initially) and marks
+          exhaustion when `next_cursor` becomes `None`.
+        - Keyless page-number mode (explicit `start_page` or no API key): uses standard
+          `page=N` paging with constant `per-page` up to OpenAlex's 10,000-result offset
+          cap, preserves the current page on mid-page truncation, and safely realigns
+          `per-page` when continuing into a larger `target_max` with `deduplicate=True`.
         """
         if isinstance(query, SearchQueryConfig):
             keywords = query.keywords
@@ -1237,6 +1324,7 @@ class FrontierSearchClient:
             eff_require_abstract = (
                 bool(query.require_abstract) if require_abstract is None else bool(require_abstract)
             )
+            eff_sort = (sort if sort is not None else query.sort) or "relevance"
         else:
             keywords = str(query).strip()
             if not keywords:
@@ -1246,12 +1334,36 @@ class FrontierSearchClient:
             y_to = year_to
             target_max = max_papers if max_papers is not None else OPENALEX_MAX_PER_PAGE
             eff_require_abstract = bool(require_abstract) if require_abstract is not None else False
+            eff_sort = (sort if sort is not None else "relevance") or "relevance"
+
+        eff_sort = str(eff_sort).strip().lower() or "relevance"
+        target_max = max(1, int(target_max))
+
+        if start_page is not None:
+            start_page = int(start_page)
+            if start_page < 1:
+                raise ValueError("start_page must be >= 1")
+        if pagination_per_page is not None:
+            pagination_per_page = int(pagination_per_page)
+            if pagination_per_page < 1 or pagination_per_page > OPENALEX_MAX_PER_PAGE:
+                raise ValueError(
+                    f"pagination_per_page must be between 1 and {OPENALEX_MAX_PER_PAGE}"
+                )
+
+        cursor_token = cursor.strip() if isinstance(cursor, str) else ""
+        explicit_non_default_cursor = bool(cursor_token and cursor_token != "*")
+        if start_page is not None and explicit_non_default_cursor:
+            raise ValueError("Specify either 'start_page' or 'cursor' for continuation, not both.")
 
         # Validate year bounds upfront before making network requests
         build_year_filter(y_from, y_to)
 
-        if exclude_dois or exclude_titles:
-            self.deduplicator.seed(exclude_dois=exclude_dois, exclude_titles=exclude_titles)
+        if exclude_paper_ids or exclude_dois or exclude_titles:
+            self.deduplicator.seed(
+                exclude_paper_ids=exclude_paper_ids,
+                exclude_dois=exclude_dois,
+                exclude_titles=exclude_titles,
+            )
 
         resolution = self.resolve_journals(journals) if journals else JournalResolutionResult()
         # Use local venue filtering fallback only when journal_filter was requested but none resolved server-side
@@ -1270,28 +1382,64 @@ class FrontierSearchClient:
         safe_per_page_cap = max(1, min(int(per_page), OPENALEX_MAX_PER_PAGE))
         max_page_budget = max(1, int(max_pages))
 
-        cursor_token = cursor.strip() if isinstance(cursor, str) else ""
-        explicit_non_default_cursor = bool(cursor_token and cursor_token != "*")
-        use_cursor_pagination = bool(self.openalex_api_key) or explicit_non_default_cursor
+        if start_page is not None:
+            use_cursor_pagination = False
+        else:
+            use_cursor_pagination = bool(self.openalex_api_key) or explicit_non_default_cursor
+
+        is_continuation = bool(
+            explicit_non_default_cursor
+            or (start_page is not None and start_page > 1)
+            or (start_page == 1 and pagination_per_page is not None)
+        )
 
         current_cursor: Optional[str] = (
             (cursor_token if explicit_non_default_cursor else "*")
             if use_cursor_pagination
             else None
         )
-        current_page = 1
-        # Keep `per-page` strictly constant across pages in keyless `page=` mode because
-        # OpenAlex computes offsets as `(page - 1) * per_page`; shrinking `per-page` on
-        # later pages would re-fetch earlier items instead of advancing.
-        fixed_per_page = (
-            safe_per_page_cap
-            if local_fallback_journals
-            else max(1, min(safe_per_page_cap, max(1, int(target_max))))
-        )
+
+        req_start_page = 1 if start_page is None else start_page
+        if use_cursor_pagination:
+            fixed_per_page = safe_per_page_cap
+            current_page = 1
+            initial_continuation_page: Optional[int] = None
+            initial_continuation_per_page: Optional[int] = None
+        else:
+            if pagination_per_page is not None:
+                prev_per_page = max(1, min(safe_per_page_cap, pagination_per_page))
+                initial_continuation_page = req_start_page
+                initial_continuation_per_page = prev_per_page
+                # Safely realign upward to a larger per_page when deduplicating so
+                # continuing e.g. 50 -> +500 uses per-page=200 without skipping papers.
+                if deduplicate and target_max > prev_per_page and prev_per_page < safe_per_page_cap:
+                    consumed_offset = (req_start_page - 1) * prev_per_page
+                    fixed_per_page = min(safe_per_page_cap, max(prev_per_page, target_max))
+                    current_page = (consumed_offset // fixed_per_page) + 1
+                else:
+                    fixed_per_page = prev_per_page
+                    current_page = req_start_page
+            else:
+                # Keep `per-page` strictly constant across pages in keyless `page=` mode because
+                # OpenAlex computes offsets as `(page - 1) * per_page`; shrinking `per-page` on
+                # later pages would re-fetch earlier items instead of advancing.
+                fixed_per_page = (
+                    safe_per_page_cap
+                    if local_fallback_journals
+                    else max(1, min(safe_per_page_cap, target_max))
+                )
+                current_page = req_start_page
+                initial_continuation_page = req_start_page
+                initial_continuation_per_page = fixed_per_page
+
+        exhausted_reason: Optional[str] = None
+        next_page_out: Optional[int] = None if use_cursor_pagination else current_page
+        pagination_per_page_out: Optional[int] = None if use_cursor_pagination else fixed_per_page
 
         while len(collected) < target_max and pages_fetched < max_page_budget:
             if use_cursor_pagination:
                 if not current_cursor:
+                    exhausted_reason = "exhausted"
                     break
                 remaining = target_max - len(collected)
                 # Clamp per_page in cursor mode when no local journal filter is active so cursor resume never skips overflow works
@@ -1303,6 +1451,8 @@ class FrontierSearchClient:
                 fetch_kwargs: Dict[str, Any] = {"cursor": current_cursor}
             else:
                 if current_page * fixed_per_page > OPENALEX_MAX_PAGE_OFFSET:
+                    exhausted_reason = "keyless_cap_10000"
+                    next_page_out = None
                     break
                 page_per_page = fixed_per_page
                 fetch_kwargs = {"page": current_page}
@@ -1315,7 +1465,7 @@ class FrontierSearchClient:
                     year_to=y_to,
                     source_ids=resolution.source_ids or None,
                     local_journal_fallback=local_fallback_journals or None,
-                    sort=sort,
+                    sort=eff_sort,
                     deduplicate=False,
                     backfill_abstracts=False,
                     require_abstract=eff_require_abstract,
@@ -1330,13 +1480,22 @@ class FrontierSearchClient:
                 warnings.append(warn_msg)
                 if pages_fetched == 0:
                     openalex_failed = True
+                    if is_continuation and not use_cursor_pagination:
+                        next_page_out = initial_continuation_page
+                        pagination_per_page_out = initial_continuation_per_page
                 break
 
             pages_fetched += 1
             total_available = max(total_available, page.total_available)
             duplicates_skipped += page.duplicates_skipped
-            for paper in page.papers:
+
+            truncated_mid_page = False
+            for idx, paper in enumerate(page.papers):
                 if len(collected) >= target_max:
+                    for rem_paper in page.papers[idx:]:
+                        if not deduplicate or not self.deduplicator.is_duplicate(rem_paper):
+                            truncated_mid_page = True
+                            break
                     break
                 if deduplicate:
                     if self.deduplicator.is_duplicate(paper):
@@ -1346,33 +1505,56 @@ class FrontierSearchClient:
                 collected.append(paper)
 
             if use_cursor_pagination:
-                current_cursor = page.next_cursor
-                if not page.papers and not current_cursor:
+                next_cur = (
+                    page.next_cursor.strip()
+                    if isinstance(page.next_cursor, str) and page.next_cursor.strip()
+                    else None
+                )
+                current_cursor = next_cur
+                if not current_cursor:
+                    exhausted_reason = "exhausted"
                     break
             else:
+                if truncated_mid_page:
+                    # Keep next_page on the same page so the next append deduplicates
+                    # consumed papers and captures the unconsumed tail with zero skips.
+                    next_page_out = current_page
+                    exhausted_reason = None
+                    break
                 raw_count = (
                     page._raw_result_count
                     if page._raw_result_count is not None
                     else len(page.papers)
                 )
                 if raw_count == 0 or raw_count < fixed_per_page:
+                    exhausted_reason = "exhausted"
+                    next_page_out = None
                     break
                 if page.total_available > 0 and current_page * fixed_per_page >= page.total_available:
+                    exhausted_reason = "exhausted"
+                    next_page_out = None
                     break
                 current_page += 1
+                if current_page * fixed_per_page > OPENALEX_MAX_PAGE_OFFSET:
+                    exhausted_reason = "keyless_cap_10000"
+                    next_page_out = None
+                    break
+                next_page_out = current_page
 
         source_api = "openalex"
-        if openalex_failed:
+        if openalex_failed and not is_continuation:
             current_cursor = None
+            next_page_out = None
+            pagination_per_page_out = None
 
-        if openalex_failed and allow_s2_search_fallback:
+        if openalex_failed and not is_continuation and allow_s2_search_fallback:
             s2_papers, s2_total, s2_dups = self._search_semantic_scholar_fallback(
                 keywords=keywords,
                 limit=target_max,
                 year_from=y_from,
                 year_to=y_to,
                 journals=journals,
-                sort=sort,
+                sort=eff_sort,
                 deduplicate=deduplicate,
                 require_abstract=eff_require_abstract,
                 warnings=warnings,
@@ -1382,16 +1564,18 @@ class FrontierSearchClient:
                 collected = s2_papers
                 total_available = s2_total
                 current_cursor = None
+                next_page_out = None
+                pagination_per_page_out = None
                 source_api = "semantic_scholar"
 
-        if openalex_failed and not collected and allow_epmc_search_fallback:
+        if openalex_failed and not is_continuation and not collected and allow_epmc_search_fallback:
             epmc_papers, epmc_total, epmc_dups = self._search_europepmc_fallback(
                 keywords=keywords,
                 limit=target_max,
                 year_from=y_from,
                 year_to=y_to,
                 journals=journals,
-                sort=sort,
+                sort=eff_sort,
                 deduplicate=deduplicate,
                 require_abstract=eff_require_abstract,
                 warnings=warnings,
@@ -1401,6 +1585,8 @@ class FrontierSearchClient:
                 collected = epmc_papers
                 total_available = epmc_total
                 current_cursor = None
+                next_page_out = None
+                pagination_per_page_out = None
                 source_api = "europe_pmc"
                 epmc_notice = (
                     "Results were fetched via Europe PMC while OpenAlex was temporarily unavailable. "
@@ -1412,6 +1598,35 @@ class FrontierSearchClient:
         final_papers = collected[:target_max]
         search_failed = bool(openalex_failed and not final_papers)
 
+        if source_api != "openalex":
+            pagination_mode_out: Optional[str] = None
+            final_next_cursor: Optional[str] = None
+            final_next_page: Optional[int] = None
+            final_pagination_per_page: Optional[int] = None
+            has_more_results = False
+            final_exhausted_reason: Optional[str] = "fallback_limit"
+        elif openalex_failed and not is_continuation:
+            pagination_mode_out = None
+            final_next_cursor = None
+            final_next_page = None
+            final_pagination_per_page = None
+            has_more_results = False
+            final_exhausted_reason = None
+        elif use_cursor_pagination:
+            pagination_mode_out = "cursor"
+            final_next_cursor = current_cursor
+            final_next_page = None
+            final_pagination_per_page = None
+            has_more_results = bool(final_next_cursor)
+            final_exhausted_reason = None if has_more_results else (exhausted_reason or "exhausted")
+        else:
+            pagination_mode_out = "page"
+            final_next_cursor = None
+            final_next_page = next_page_out
+            final_pagination_per_page = pagination_per_page_out
+            has_more_results = final_next_page is not None
+            final_exhausted_reason = None if has_more_results else exhausted_reason
+
         s2_filled = 0
         epmc_filled = 0
         if backfill_abstracts and final_papers:
@@ -1422,7 +1637,7 @@ class FrontierSearchClient:
 
         return SearchResult(
             papers=final_papers,
-            next_cursor=current_cursor if use_cursor_pagination else None,
+            next_cursor=final_next_cursor,
             total_available=total_available,
             resolved_sources=dict(resolution.resolved),
             unresolved_journals=list(resolution.unresolved),
@@ -1432,6 +1647,11 @@ class FrontierSearchClient:
             source_api=source_api,
             warnings=warnings,
             search_failed=search_failed,
+            next_page=final_next_page,
+            pagination_per_page=final_pagination_per_page,
+            pagination_mode=pagination_mode_out,
+            has_more_results=has_more_results,
+            pagination_exhausted_reason=final_exhausted_reason,
         )
 
     # -------------------------------------------------------------------------
