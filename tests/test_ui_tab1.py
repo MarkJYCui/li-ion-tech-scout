@@ -1855,12 +1855,20 @@ class TestTab1PlainEnglishCopyApiCalloutAndScoreGuide:
         at.run()
         assert not at.exception
 
-        # Without a saved key: callout container, title, body, and Google AI Studio link button render
-        callout = at.container(key="t1_step2_api_callout")
-        assert len(callout.info) == 1
-        info_el = callout.info[0]
-        assert info_el.proto.title == get_text("tab1_step2_api_callout_title", "en")
-        assert info_el.value == get_text("tab1_step2_api_callout_body", "en")
+        def _find_step2_heading(app_test: AppTest, lang_code: str):
+            title = get_text("tab1_sweep_section", lang_code)
+            matches = [m for m in app_test.main.markdown if title in m.value]
+            assert len(matches) == 1, f"Expected 1 Step 2 heading for {lang_code}, got {len(matches)}"
+            return matches[0]
+
+        # Without a saved key: compact inline badge + native '?' tooltip render on Step 2 heading,
+        # no heavy st.info banner or primary link button in main Tab 1, and inline link in offline caption
+        studio_md_link = f"[Google AI Studio]({GOOGLE_AI_STUDIO_KEY_URL})"
+        heading_en = _find_step2_heading(at, "en")
+        expected_badge_en = get_text("tab1_step2_api_badge", "en")
+        expected_help_en = get_text("tab1_step2_api_help", "en", studio_link=studio_md_link)
+        assert f":blue-badge[:material/key: {expected_badge_en}]" in heading_en.value
+        assert heading_en.proto.help == expected_help_en
         for expected_phrase in (
             "Tech / Electrolyte",
             "Cathode / Anode",
@@ -1869,54 +1877,62 @@ class TestTab1PlainEnglishCopyApiCalloutAndScoreGuide:
             "Headline Claim",
             "Relevance Score",
             "5,000 papers/day free",
+            GOOGLE_AI_STUDIO_KEY_URL,
             "Step 1 literature search",
             "Global Lab Radar",
             "offline keyword screening",
         ):
-            assert expected_phrase in info_el.value
+            assert expected_phrase in heading_en.proto.help
 
-        assert len(callout.link_button) == 1
-        key_link = callout.link_button[0]
-        assert key_link.value == get_text("tab1_step2_api_callout_btn", "en")
-        assert key_link.url == GOOGLE_AI_STUDIO_KEY_URL
-        assert key_link.url == "https://aistudio.google.com/apikey"
+        assert all(lb.url != GOOGLE_AI_STUDIO_KEY_URL for lb in at.main.link_button)
+        expected_link_en = (
+            f"[{get_text('tab1_step2_api_link_label', 'en')}]({GOOGLE_AI_STUDIO_KEY_URL})"
+        )
+        expected_offline_cap_en = (
+            f":material/offline_bolt: "
+            f"{get_text('tab1_sweep_offline_note', 'en', link=expected_link_en)}"
+        )
+        assert any(c.value == expected_offline_cap_en for c in at.main.caption)
 
-        # Toggle to zh and zh-HK -> Step 2 API callout localizes cleanly
+        # Toggle to zh and zh-HK -> Step 2 badge, '?' tooltip, and offline caption link localize cleanly
         for lang_code in ("zh", "zh-HK"):
             at.sidebar.segmented_control(key="sidebar_lang_toggle").set_value(lang_code).run()
             assert not at.exception
-            loc_callout = at.container(key="t1_step2_api_callout")
-            assert len(loc_callout.info) == 1
-            assert loc_callout.info[0].proto.title == get_text(
-                "tab1_step2_api_callout_title", lang_code
+            loc_heading = _find_step2_heading(at, lang_code)
+            loc_badge = get_text("tab1_step2_api_badge", lang_code)
+            loc_help = get_text("tab1_step2_api_help", lang_code, studio_link=studio_md_link)
+            assert f":blue-badge[:material/key: {loc_badge}]" in loc_heading.value
+            assert loc_heading.proto.help == loc_help
+            loc_link = (
+                f"[{get_text('tab1_step2_api_link_label', lang_code)}]({GOOGLE_AI_STUDIO_KEY_URL})"
             )
-            assert loc_callout.info[0].value == get_text(
-                "tab1_step2_api_callout_body", lang_code
+            loc_offline_cap = (
+                f":material/offline_bolt: "
+                f"{get_text('tab1_sweep_offline_note', lang_code, link=loc_link)}"
             )
-            assert loc_callout.link_button[0].value == get_text(
-                "tab1_step2_api_callout_btn", lang_code
-            )
-            assert loc_callout.link_button[0].url == GOOGLE_AI_STUDIO_KEY_URL
+            assert any(c.value == loc_offline_cap for c in at.main.caption)
 
         at.sidebar.segmented_control(key="sidebar_lang_toggle").set_value("en").run()
         assert not at.exception
 
-        # Save a Gemini API key in the sidebar -> Step 2 callout hides completely
+        # Save a Gemini API key in the sidebar -> badge, '?' tooltip, and offline caption link hide cleanly
         at.sidebar.text_input(key="sidebar_gemini_key_input").set_value(
             "AIzaSyStep2CalloutHideTestKey123456789"
         ).run()
         assert not at.exception
-        expected_en_title = get_text("tab1_step2_api_callout_title", "en")
-        assert all(i.proto.title != expected_en_title for i in at.main.info)
-        assert all(lb.url != GOOGLE_AI_STUDIO_KEY_URL for lb in at.main.link_button)
+        heading_live = _find_step2_heading(at, "en")
+        assert heading_live.value == f"**:material/bolt: {get_text('tab1_sweep_section', 'en')}**"
+        assert not heading_live.proto.help
+        assert expected_badge_en not in heading_live.value
+        assert all(GOOGLE_AI_STUDIO_KEY_URL not in c.value for c in at.main.caption)
 
-        # Clear the key -> Step 2 callout reappears cleanly
+        # Clear the key -> badge, '?' tooltip, and offline caption link reappear cleanly
         at.sidebar.button(key="sidebar_clear_api_key_btn").click().run()
         assert not at.exception
-        callout_back = at.container(key="t1_step2_api_callout")
-        assert len(callout_back.info) == 1
-        assert callout_back.info[0].proto.title == expected_en_title
-        assert callout_back.link_button[0].url == "https://aistudio.google.com/apikey"
+        heading_back = _find_step2_heading(at, "en")
+        assert f":blue-badge[:material/key: {expected_badge_en}]" in heading_back.value
+        assert heading_back.proto.help == expected_help_en
+        assert any(c.value == expected_offline_cap_en for c in at.main.caption)
 
     def test_relevance_score_legend_and_slider_table_hover_tooltips(self) -> None:
         at = AppTest.from_file(APP_PATH, default_timeout=20).run()

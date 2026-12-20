@@ -2088,30 +2088,20 @@ def render_literature_tab(
     # Step 2: Abstract Screening Controls & Saved Progress (.json)
     # -------------------------------------------------------------------------
     has_api_key = bool((gemini_api_key or "").strip())
+    studio_md_link = f"[Google AI Studio]({GOOGLE_AI_STUDIO_KEY_URL})"
+    free_key_md_link = f"[{t('tab1_step2_api_link_label')}]({GOOGLE_AI_STUDIO_KEY_URL})"
 
     with st.container(border=True):
-        st.markdown(f"**:material/bolt: {t('tab1_sweep_section')}**")
-
-        if not has_api_key:
-            with st.container(key="t1_step2_api_callout"):
-                callout_msg_col, callout_btn_col = st.columns(
-                    [3.6, 1.4], vertical_alignment="center"
-                )
-                with callout_msg_col:
-                    st.info(
-                        t("tab1_step2_api_callout_body"),
-                        title=t("tab1_step2_api_callout_title"),
-                        icon=":material/key:",
-                    )
-                with callout_btn_col:
-                    st.link_button(
-                        t("tab1_step2_api_callout_btn"),
-                        GOOGLE_AI_STUDIO_KEY_URL,
-                        key="t1_step2_get_free_key_btn",
-                        icon=":material/open_in_new:",
-                        type="primary",
-                        width="stretch",
-                    )
+        if has_api_key:
+            st.markdown(f"**:material/bolt: {t('tab1_sweep_section')}**")
+        else:
+            api_badge = escape_badge_text(t("tab1_step2_api_badge"))
+            st.markdown(
+                f"**:material/bolt: {t('tab1_sweep_section')}** &nbsp; "
+                f":blue-badge[:material/key: {api_badge}]",
+                width="content",
+                help=t("tab1_step2_api_help", studio_link=studio_md_link),
+            )
 
         cfg_c1, cfg_c2, cfg_c3 = st.columns([1.4, 1.4, 1.0], vertical_alignment="bottom")
         with cfg_c1:
@@ -2156,7 +2146,10 @@ def render_literature_tab(
         if has_api_key:
             st.caption(f":material/key: {t('tab1_sweep_live_note', model=tier1_model)}")
         else:
-            st.caption(f":material/offline_bolt: {t('tab1_sweep_offline_note')}")
+            st.caption(
+                f":material/offline_bolt: "
+                f"{t('tab1_sweep_offline_note', link=free_key_md_link)}"
+            )
 
         # Ensure an exportable checkpoint snapshot exists whenever papers are loaded
         export_ckpt: Optional[SweepCheckpoint] = checkpoint

@@ -202,7 +202,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "tab1_search_warnings_title": "Search diagnostics ({count} warning(s))",
         "tab1_sweep_section": "Step 2 — Abstract Screening & Key-Insight Extraction",
         "tab1_sweep_help": "Screens {chunk} batch(es) per progress update (paced automatically for Gemini free-tier limits) so results and charts refresh smoothly as you go. Papers without abstracts are skipped automatically with no AI requests used.",
-        "tab1_sweep_offline_note": "No Gemini API key saved — screening will use basic offline keyword matching (free, no API key needed, lower accuracy than Gemini AI).",
+        "tab1_sweep_offline_note": "No Gemini API key saved — screening will use basic offline keyword matching (lower accuracy than Gemini AI). {link} and paste it in **API Keys** (left sidebar).",
         "tab1_sweep_live_note": "API key saved — abstract screening will use Gemini ({model}) with automatic pacing and retry.",
         "tab1_sweep_progress_label": "Screened {done} / {eligible} abstracts ({skipped} without abstracts skipped · {reqs} AI requests used)",
         "tab1_sweep_running_banner": "Abstract screening in progress ({done}/{eligible} processed)... Click Pause Screening or Stop Screening anytime; completed results are kept.",
@@ -304,16 +304,20 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "tab1_shortlist_top5_done_help": "All top-ranked papers (up to 5 by relevance) are already shortlisted.",
         "tab1_shortlist_toast_single": "1 paper shortlisted — check Tab 2 to inspect shortlisted papers.",
         "tab1_shortlist_toast_plural": "{count} papers shortlisted — check Tab 2 to inspect shortlisted papers.",
-        "tab1_step2_api_callout_title": "Tip: Add a free Gemini API key for much more accurate screening",
-        "tab1_step2_api_callout_body": (
-            "We strongly recommend entering a free Google AI Studio API key in the left sidebar "
-            "(**API Keys**) before running Step 2. Structured extraction — *Tech / Electrolyte*, "
-            "*Cathode / Anode*, *Target Bottleneck*, *Scale Signal*, *Headline Claim*, and "
-            "*Relevance Score* — is much more accurate with Gemini AI (up to **5,000 papers/day free**).\n\n"
-            "Step 1 literature search and the Global Lab Radar still work completely without a key, "
-            "and basic offline keyword screening remains available below if you prefer not to add a key yet."
+        "tab1_step2_api_badge": "Free Gemini API key recommended",
+        "tab1_step2_api_link_label": "Get a free Gemini API key",
+        "tab1_step2_api_help": (
+            "**Why add a free Gemini API key?**\n"
+            "- **Higher accuracy:** Structured extraction — *Tech / Electrolyte*, "
+            "*Cathode / Anode*, *Target Bottleneck*, *Scale Signal*, *Headline Claim*, "
+            "and *Relevance Score* — is much more accurate with Gemini AI than offline keyword matching.\n"
+            "- **Free daily quota:** Up to **5,000 papers/day free** on Gemini Flash-Lite via "
+            "{studio_link}.\n"
+            "- **How to add it:** Paste your key under **API Keys** in the left sidebar "
+            "(stored in browser session memory only).\n"
+            "- **Optional:** Step 1 literature search, the Global Lab Radar, and basic offline "
+            "keyword screening still work without a key."
         ),
-        "tab1_step2_api_callout_btn": "Get Free Gemini API Key",
         "tab1_max_requests_help": "Maximum number of AI requests to use for this screening run. Leave at 0 for no limit (screening pauses automatically if your daily free limit is reached).",
         "tab1_score_legend": (
             "**0–10 Relevance Score:** "
@@ -1019,7 +1023,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "tab1_search_warnings_title": "检索诊断（{count} 条警告）",
         "tab1_sweep_section": "步骤 2 — 摘要筛选与关键洞察提取",
         "tab1_sweep_help": "每次进度更新筛选 {chunk} 批（针对 Gemini 免费额度自动限速），使结果与图表随进度平滑刷新。无摘要的文献会自动跳过，且不消耗 AI 请求。",
-        "tab1_sweep_offline_note": "未保存 Gemini API 密钥 — 筛选将使用基础离线关键词匹配（免费、无需 API 密钥，准确性低于 Gemini AI）。",
+        "tab1_sweep_offline_note": "未保存 Gemini API 密钥 — 筛选将使用基础离线关键词匹配（准确性低于 Gemini AI）。{link} 并粘贴到左侧边栏的 **API 密钥** 中。",
         "tab1_sweep_live_note": "API 密钥已保存 — 摘要筛选将使用 Gemini（{model}），并自动限速与重试。",
         "tab1_sweep_progress_label": "已筛选 {done} / {eligible} 篇摘要（已跳过 {skipped} 篇无摘要文献 · 已用 {reqs} 次 AI 请求）",
         "tab1_sweep_running_banner": "正在筛选摘要（已处理 {done}/{eligible}）... 可随时点击“暂停筛选”或“停止筛选”；已完成的结果会保留。",
@@ -1121,14 +1125,17 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "tab1_shortlist_top5_done_help": "所有排名最前的文献（按相关度最多 5 篇）均已入围。",
         "tab1_shortlist_toast_single": "已将 1 篇文献列入入围 — 请前往标签页 2 查看入围文献。",
         "tab1_shortlist_toast_plural": "已将 {count} 篇文献列入入围 — 请前往标签页 2 查看入围文献。",
-        "tab1_step2_api_callout_title": "提示：添加免费的 Gemini API 密钥可显著提升筛选准确性",
-        "tab1_step2_api_callout_body": (
-            "我们强烈建议在运行步骤 2 之前，先在左侧边栏的 **API 密钥** 中输入免费的 Google AI Studio API 密钥。"
-            "结构化提取 — *技术 / 电解质*、*正极 / 负极*、*目标瓶颈*、*规模信号*、*核心结论* 与 *相关度评分* — "
-            "使用 Gemini AI 会准确得多（最高**每天免费 5,000 篇文献**）。\n\n"
-            "步骤 1 的文献检索与全球实验室雷达无需密钥即可完整运行；若您暂时不想添加密钥，下方仍提供基础离线关键词筛选。"
+        "tab1_step2_api_badge": "推荐添加免费 Gemini API 密钥",
+        "tab1_step2_api_link_label": "获取免费 Gemini API 密钥",
+        "tab1_step2_api_help": (
+            "**为什么要添加免费的 Gemini API 密钥？**\n"
+            "- **更高准确性：** 结构化提取（*技术 / 电解质*、*正极 / 负极*、*目标瓶颈*、"
+            "*规模信号*、*核心结论* 与 *相关度评分*）使用 Gemini AI 比离线关键词匹配准确得多。\n"
+            "- **免费每日额度：** 在 {studio_link} 免费获取密钥，"
+            "Gemini Flash-Lite 最高支持**每天免费 5,000 篇文献**。\n"
+            "- **添加方式：** 将密钥粘贴到左侧边栏的 **API 密钥** 中（仅保存在当前浏览器会话内存中）。\n"
+            "- **可选：** 步骤 1 文献检索、全球实验室雷达与基础离线关键词筛选无需密钥即可使用。"
         ),
-        "tab1_step2_api_callout_btn": "获取免费 Gemini API 密钥",
         "tab1_max_requests_help": "本次筛选运行可使用的 AI 请求上限。设为 0 表示不限制（若达到每日免费额度，筛选会自动暂停）。",
         "tab1_score_legend": (
             "**0–10 相关度评分：** "
@@ -1826,7 +1833,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "tab1_search_warnings_title": "檢索診斷（{count} 條警告）",
         "tab1_sweep_section": "步驟 2 — 摘要篩選與關鍵洞察提取",
         "tab1_sweep_help": "每次進度更新篩選 {chunk} 批（針對 Gemini 免費額度自動限速），使結果與圖表隨進度平滑刷新。無摘要的文獻會自動跳過，且不消耗 AI 請求。",
-        "tab1_sweep_offline_note": "未儲存 Gemini API 密鑰 — 篩選將使用基礎離線關鍵詞匹配（免費、無需 API 密鑰，準確性低於 Gemini AI）。",
+        "tab1_sweep_offline_note": "未儲存 Gemini API 密鑰 — 篩選將使用基礎離線關鍵詞匹配（準確性低於 Gemini AI）。{link} 並貼到左側邊欄的 **API 密鑰** 中。",
         "tab1_sweep_live_note": "API 密鑰已儲存 — 摘要篩選將使用 Gemini（{model}），並自動限速與重試。",
         "tab1_sweep_progress_label": "已篩選 {done} / {eligible} 篇摘要（已跳過 {skipped} 篇無摘要文獻 · 已用 {reqs} 次 AI 請求）",
         "tab1_sweep_running_banner": "正在篩選摘要（已處理 {done}/{eligible}）... 可隨時點擊「暫停篩選」或「停止篩選」；已完成的結果會保留。",
@@ -1928,14 +1935,17 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "tab1_shortlist_top5_done_help": "所有排名最前的文獻（按相關度最多 5 篇）均已入圍。",
         "tab1_shortlist_toast_single": "已將 1 篇文獻列入入圍 — 請前往分頁 2 查看入圍文獻。",
         "tab1_shortlist_toast_plural": "已將 {count} 篇文獻列入入圍 — 請前往分頁 2 查看入圍文獻。",
-        "tab1_step2_api_callout_title": "提示：加入免費的 Gemini API 密鑰可顯著提升篩選準確性",
-        "tab1_step2_api_callout_body": (
-            "我們強烈建議在執行步驟 2 之前，先在左側邊欄的 **API 密鑰** 中輸入免費的 Google AI Studio API 密鑰。"
-            "結構化提取 — *技術 / 電解質*、*正極 / 負極*、*目標瓶頸*、*規模訊號*、*核心結論* 與 *相關度評分* — "
-            "使用 Gemini AI 會準確得多（最高**每天免費 5,000 篇文獻**）。\n\n"
-            "步驟 1 的文獻檢索與全球實驗室雷達無需密鑰即可完整運行；若您暫時不想加入密鑰，下方仍提供基礎離線關鍵詞篩選。"
+        "tab1_step2_api_badge": "推薦加入免費 Gemini API 密鑰",
+        "tab1_step2_api_link_label": "取得免費 Gemini API 密鑰",
+        "tab1_step2_api_help": (
+            "**為什麼要加入免費的 Gemini API 密鑰？**\n"
+            "- **更高準確性：** 結構化提取（*技術 / 電解質*、*正極 / 負極*、*目標瓶頸*、"
+            "*規模訊號*、*核心結論* 與 *相關度評分*）使用 Gemini AI 比離線關鍵詞匹配準確得多。\n"
+            "- **免費每日額度：** 於 {studio_link} 免費取得密鑰，"
+            "Gemini Flash-Lite 最高支援**每天免費 5,000 篇文獻**。\n"
+            "- **加入方式：** 將密鑰貼到左側邊欄的 **API 密鑰** 中（僅儲存於目前瀏覽器會話記憶體中）。\n"
+            "- **可選：** 步驟 1 文獻檢索、全球實驗室雷達與基礎離線關鍵詞篩選無需密鑰即可使用。"
         ),
-        "tab1_step2_api_callout_btn": "取得免費 Gemini API 密鑰",
         "tab1_max_requests_help": "本次篩選運行可使用的 AI 請求上限。設為 0 表示不限制（若達到每日免費額度，篩選會自動暫停）。",
         "tab1_score_legend": (
             "**0–10 相關度評分：** "
